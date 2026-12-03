@@ -101,6 +101,9 @@ alter table public.user_settings add column if not exists my_tasks jsonb not nul
 alter table public.user_settings add column if not exists alert_bg text not null default '#121619';
 alter table public.user_settings add column if not exists alert_ink text not null default '#FFFFFF';
 alter table public.user_settings add column if not exists alert_mark text not null default '#F56738';
+alter table public.user_settings add column if not exists discoveries jsonb not null default '[]'::jsonb;
+alter table public.user_settings add column if not exists remind_layout text not null default 'bar';
+alter table public.user_settings add column if not exists remind_pins jsonb not null default '{}'::jsonb';
 alter table public.tasks add column if not exists start_date date;
 alter table public.tasks add column if not exists kind text not null default 'task';
 alter table public.tasks add column if not exists parent_id text references public.tasks(id) on delete set null;

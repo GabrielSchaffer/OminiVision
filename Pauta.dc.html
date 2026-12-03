@@ -14,6 +14,9 @@
   <link rel="icon" href="./favicon.png?v=4" type="image/png" sizes="32x32">
   <link rel="stylesheet" href="_ds/copan-design-system-loft-f03902dd-665c-49b6-9341-e652638d2c10/colors_and_type.css">
   <script src="_ds/copan-design-system-loft-f03902dd-665c-49b6-9341-e652638d2c10/_ds_bundle.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://accounts.google.com/gsi/client" async></script>
   <style>
@@ -60,6 +63,16 @@
     input[type=date]::-webkit-calendar-picker-indicator{opacity:.45;cursor:pointer;}
     input.ov-head-date{position:relative;}
     input.ov-head-date::-webkit-calendar-picker-indicator{position:absolute;left:0;top:0;width:100%;height:100%;margin:0;padding:0;opacity:0;cursor:pointer;background:transparent;}
+    .dc-root{color:#121619;font-family:Inter,system-ui,sans-serif;}
+    .dc-root button,.dc-root input,.dc-root textarea{font-family:inherit;}
+    .dc-root input::placeholder,.dc-root textarea::placeholder{color:#878D96;}
+    .dc-root input:focus,.dc-root textarea:focus{outline:2px solid #121619;outline-offset:1px;}
+    .dc-item:hover{background:#E1E9EF !important;}
+    .dc-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
+    .ov-postit{position:fixed;width:200px;min-height:120px;padding:12px 12px 10px;border-radius:4px 4px 10px 4px;background:#FFE8A3;color:#121619;box-shadow:2px 6px 18px rgba(18,22,25,.18), inset 0 1px 0 rgba(255,255,255,.45);display:flex;flex-direction:column;gap:8px;pointer-events:auto;user-select:none;cursor:grab;z-index:80;}
+    .ov-postit:active{cursor:grabbing;}
+    .ov-postit .ov-postit-actions{display:flex;gap:4px;margin-top:auto;}
+    .ov-postit .ov-postit-actions button{height:26px;padding:0 8px;border:none;border-radius:6px;font:inherit;font-size:11px;font-weight:600;cursor:pointer;}
     ::-webkit-scrollbar{width:10px;height:10px;}
     ::-webkit-scrollbar-thumb{background:#D5DCE2;border-radius:999px;border:3px solid transparent;background-clip:content-box;}
   </style>
@@ -109,144 +122,167 @@
 </sc-if>
 <sc-if value="{{ authed }}" hint-placeholder-val="{{ true }}">
 <sc-if value="{{ remindOn }}" hint-placeholder-val="{{ false }}">
-  <sc-if value="{{ remindOpen }}" hint-placeholder-val="{{ false }}">
-    <div onClick="{{ onRemindClose }}" style="position:fixed;inset:0;z-index:79;"></div>
-  </sc-if>
-  <div style="position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:80;width:min(560px,calc(100vw - 32px));display:flex;flex-direction:column;align-items:center;pointer-events:auto;">
-    <div onClick="{{ onRemindBar }}" style="{{ remindBarStyle }}">
-      <span class="ov-bell-pulse" style="{{ remindBellStyle }}">{{ bell14 }}</span>
-      <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;">
-        <span style="font-size:13px;line-height:16px;font-weight:700;letter-spacing:-0.01em;">{{ remindTitle }}</span>
-        <span style="{{ remindSubStyle }}">{{ remindSub }}</span>
-      </span>
-      <button type="button" onClick="{{ onRemindBtn }}" style="{{ remindBtnStyle }}">{{ remindBtn }}</button>
-    </div>
+  <sc-if value="{{ remindIsBar }}" hint-placeholder-val="{{ true }}">
     <sc-if value="{{ remindOpen }}" hint-placeholder-val="{{ false }}">
-      <div style="width:min(480px,100%);margin-top:8px;background:#fff;border-radius:16px;border:1px solid #E1E9EF;box-shadow:0 18px 44px rgba(18,22,25,.16);padding:6px;max-height:min(420px,calc(100vh - 88px));overflow:auto;">
-        <div style="padding:8px 10px 6px;font-size:11px;font-weight:700;letter-spacing:0.08em;color:#878D96;">LEMBRETES URGENTES</div>
-        <sc-for list="{{ reminders }}" as="r" hint-placeholder-count="2">
-          <div style="display:flex;align-items:center;gap:10px;padding:8px 8px;border-radius:12px;" style-hover="background:#F7F9FB;">
-            <button type="button" onClick="{{ r.onDone }}" title="Concluir" style="{{ r.boxStyle }}">{{ r.checkIcon }}</button>
-            <span style="flex:1;min-width:0;font-size:14px;line-height:20px;font-weight:600;color:#121619;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ r.title }}</span>
-            <sc-if value="{{ r.hasProject }}" hint-placeholder-val="{{ false }}">
-              <span style="display:inline-flex;align-items:center;gap:6px;max-width:140px;height:26px;padding:0 8px;border-radius:999px;background:#F7F9FB;color:#343A3F;font-size:12px;font-weight:600;flex:none;">
-                <span style="{{ r.dot }}"></span>
-                <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ r.project }}</span>
-              </span>
-            </sc-if>
-            <button type="button" onClick="{{ r.onStop }}" style="height:28px;padding:0 8px;border:none;border-radius:8px;background:transparent;font:inherit;font-size:12px;font-weight:600;color:#697077;cursor:pointer;flex:none;" style-hover="background:#F2F4F8;color:#121619;">Parar de lembrar</button>
-          </div>
-        </sc-for>
-      </div>
+      <div onClick="{{ onRemindClose }}" style="position:fixed;inset:0;z-index:79;"></div>
     </sc-if>
-  </div>
+    <div style="position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:80;width:min(560px,calc(100vw - 32px));display:flex;flex-direction:column;align-items:center;pointer-events:auto;">
+      <div onClick="{{ onRemindBar }}" style="{{ remindBarStyle }}">
+        <span class="ov-bell-pulse" style="{{ remindBellStyle }}">{{ bell14 }}</span>
+        <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;">
+          <span style="font-size:13px;line-height:16px;font-weight:700;letter-spacing:-0.01em;">{{ remindTitle }}</span>
+          <span style="{{ remindSubStyle }}">{{ remindSub }}</span>
+        </span>
+        <button type="button" onClick="{{ onRemindBtn }}" style="{{ remindBtnStyle }}">{{ remindBtn }}</button>
+      </div>
+      <sc-if value="{{ remindOpen }}" hint-placeholder-val="{{ false }}">
+        <div style="width:min(480px,100%);margin-top:8px;background:#fff;border-radius:16px;border:1px solid #E1E9EF;box-shadow:0 18px 44px rgba(18,22,25,.16);padding:6px;max-height:min(420px,calc(100vh - 88px));overflow:auto;">
+          <div style="padding:8px 10px 6px;font-size:11px;font-weight:700;letter-spacing:0.08em;color:#878D96;">LEMBRETES URGENTES</div>
+          <sc-for list="{{ reminders }}" as="r" hint-placeholder-count="2">
+            <div style="display:flex;align-items:center;gap:10px;padding:8px 8px;border-radius:12px;" style-hover="background:#F7F9FB;">
+              <button type="button" onClick="{{ r.onDone }}" title="Concluir" style="{{ r.boxStyle }}">{{ r.checkIcon }}</button>
+              <span style="flex:1;min-width:0;font-size:14px;line-height:20px;font-weight:600;color:#121619;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ r.title }}</span>
+              <sc-if value="{{ r.hasProject }}" hint-placeholder-val="{{ false }}">
+                <span style="display:inline-flex;align-items:center;gap:6px;max-width:140px;height:26px;padding:0 8px;border-radius:999px;background:#F7F9FB;color:#343A3F;font-size:12px;font-weight:600;flex:none;">
+                  <span style="{{ r.dot }}"></span>
+                  <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ r.project }}</span>
+                </span>
+              </sc-if>
+              <button type="button" onClick="{{ r.onStop }}" style="height:28px;padding:0 8px;border:none;border-radius:8px;background:transparent;font:inherit;font-size:12px;font-weight:600;color:#697077;cursor:pointer;flex:none;" style-hover="background:#F2F4F8;color:#121619;">Parar de lembrar</button>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+    </div>
+  </sc-if>
+  <sc-if value="{{ remindIsPostit }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;inset:0;z-index:80;pointer-events:none;">
+      <sc-for list="{{ remindNotes }}" as="n" hint-placeholder-count="2">
+        <div class="ov-postit" style="{{ n.style }}" onMouseDown="{{ n.onDown }}">
+          <span style="font-size:13px;line-height:18px;font-weight:700;letter-spacing:-0.01em;word-break:break-word;">{{ n.title }}</span>
+          <sc-if value="{{ n.hasProject }}" hint-placeholder-val="{{ false }}">
+            <span style="display:inline-flex;align-items:center;gap:6px;max-width:100%;font-size:11px;font-weight:600;color:#5A6A75;">
+              <span style="{{ n.dot }}"></span>
+              <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ n.project }}</span>
+            </span>
+          </sc-if>
+          <div class="ov-postit-actions">
+            <button type="button" onClick="{{ n.onDone }}" onMouseDown="{{ n.onActDown }}" style="background:#121619;color:#fff;">Concluir</button>
+            <button type="button" onClick="{{ n.onStop }}" onMouseDown="{{ n.onActDown }}" style="background:rgba(18,22,25,.08);color:#343A3F;">Parar</button>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+  </sc-if>
 </sc-if>
 <div style="position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;">{{ glassBg }}</div>
 <div class="ov-shell">
-  <sc-if value="{{ colorOpen }}" hint-placeholder-val="{{ false }}">
-    <div onClick="{{ onColorsClose }}" style="position:fixed;inset:0;z-index:30;"></div>
-  </sc-if>
 
   <aside class="ov-side" style="z-index:{{ sideZ }};background:var(--ov-aside-bg,transparent);border-radius:24px;border:var(--ov-aside-border,none);backdrop-filter:var(--ov-blur,none);-webkit-backdrop-filter:var(--ov-blur,none);box-shadow:var(--ov-aside-shadow,none);">
     <div style="display:flex;align-items:center;gap:12px;padding:2px 8px;">
       <span style="display:flex;">{{ logoInk }}</span>
       <div style="display:flex;flex-direction:column;">
         <span style="font-weight:700;font-size:16px;letter-spacing:-0.01em;">Omni Vision</span>
-        <span style="font-size:12px;color:var(--c-697077,#697077);">Seu dia, seus projetos</span>
+        <span style="font-size:12px;color:var(--c-697077,#697077);">{{ shellSubtitle }}</span>
       </div>
     </div>
-    <nav style="display:flex;flex-direction:column;gap:2px;">
-      <sc-for list="{{ nav }}" as="n" hint-placeholder-count="2">
-        <button onClick="{{ n.onClick }}" style="{{ n.style }}">
-          <span style="display:flex;">{{ n.icon }}</span>
-          <span style="flex:1;text-align:left;">{{ n.label }}</span>
-          <span style="{{ n.badgeStyle }}">{{ n.badge }}</span>
-        </button>
-      </sc-for>
-    </nav>
-    <div style="height:1px;margin:2px 12px 0;background:var(--c-E1E9EF,#E1E9EF);flex:none;"></div>
-    <div style="display:flex;flex-direction:column;gap:6px;min-height:0;flex:1;">
-      <div class="ov-side-scroll">
-        <sc-for list="{{ sideRows }}" as="r" hint-placeholder-count="8">
-          <sc-if value="{{ r.isFolder }}">
-            <div onMouseEnter="{{ r.onEnter }}" onMouseLeave="{{ r.onLeave }}" onDragOver="{{ r.onDragOver }}" onDragLeave="{{ r.onDragLeave }}" onDrop="{{ r.onDrop }}" style="{{ r.style }}">
-              <button onClick="{{ r.onToggle }}" style="{{ r.chevStyle }}">{{ ic14.chevronRight }}</button>
-              <sc-if value="{{ r.notRenaming }}">
-                <span onClick="{{ r.onToggle }}" onDoubleClick="{{ r.onStartRename }}" title="Clique duas vezes para renomear" style="{{ r.nameStyle }}">{{ r.name }}</span>
-              </sc-if>
-              <sc-if value="{{ r.isRenaming }}">
-                <input data-rename="1" value="{{ r.renameValue }}" onChange="{{ r.onRenameChange }}" onKeyDown="{{ r.onRenameKey }}" onBlur="{{ r.onRenameCommit }}" style="flex:1;min-width:0;height:26px;border-radius:8px;border:1.5px solid var(--accent,#F56738);padding:0 8px;font:inherit;font-size:13px;font-weight:600;outline:none;background:var(--c-FFFFFF,#fff);color:var(--c-121619,#121619);">
-              </sc-if>
-              <span style="{{ r.countStyle }}">{{ r.count }}</span>
-              <div style="{{ r.actionsStyle }}">
-                <button onClick="{{ r.onAddProject }}" title="Novo projeto nesta pasta" style="width:24px;height:24px;border-radius:7px;border:none;background:transparent;color:var(--c-697077,#697077);display:grid;place-items:center;cursor:pointer;padding:0;" style-hover="background:var(--c-E4E9EF,#E4E9EF);color:var(--c-121619,#121619);">{{ ic14.plus }}</button>
-                <button onClick="{{ r.onAddSub }}" title="Nova subpasta" style="width:24px;height:24px;border-radius:7px;border:none;background:transparent;color:var(--c-697077,#697077);display:grid;place-items:center;cursor:pointer;padding:0;" style-hover="background:var(--c-E4E9EF,#E4E9EF);color:var(--c-121619,#121619);">{{ ic14.folderPlus }}</button>
-              </div>
-            </div>
-          </sc-if>
-          <sc-if value="{{ r.isPriority }}">
-            <div onDragOver="{{ r.onDragOver }}" onDragLeave="{{ r.onDragLeave }}" onDrop="{{ r.onDrop }}" style="{{ r.style }}">
-              <span style="display:flex;color:var(--c-CE4242,#CE4242);flex:none;">{{ ic14.alert }}</span>
-              <span style="{{ r.nameStyle }}">Prioridade</span>
-              <span style="{{ r.countStyle }}">{{ r.count }}</span>
-            </div>
-          </sc-if>
-          <sc-if value="{{ r.isProject }}">
-            <div draggable="true" onDragStart="{{ r.onDragStart }}" onDragEnd="{{ r.onDragEnd }}" onDragOver="{{ r.onDragOver }}" onDrop="{{ r.onDrop }}" title="Arraste para outra pasta" style="{{ r.style }}">
-              <span onClick="{{ r.onClick }}" style="{{ r.dotStyle }}"></span>
-              <span onClick="{{ r.onClick }}" style="flex:1;min-width:0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;">{{ r.name }}</span>
-              <button type="button" onClick="{{ r.onUrgent }}" title="{{ r.urgentTitle }}" aria-pressed="{{ r.urgent }}" style="{{ r.urgentBtn }}" style-hover="filter:brightness(0.92);">{{ ic14.alert }}</button>
-              <span style="{{ r.daysStyle }}">{{ r.days }}</span>
-            </div>
-          </sc-if>
+    <div role="group" aria-label="Visão do sistema" style="display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:2px;border-radius:12px;background:var(--c-E1E9EF,#E1E9EF);margin:4px 0 2px;">
+      <button type="button" onClick="{{ onShellTasks }}" aria-pressed="{{ shellTasksPressed }}" style="{{ shellTasksStyle }}">Tarefas</button>
+      <button type="button" onClick="{{ onShellDiscovery }}" aria-pressed="{{ shellDiscoveryPressed }}" style="{{ shellDiscoveryStyle }}">Discovery</button>
+    </div>
+    <sc-if value="{{ isTasksShell }}" hint-placeholder-val="{{ true }}">
+      <nav style="display:flex;flex-direction:column;gap:2px;">
+        <sc-for list="{{ nav }}" as="n" hint-placeholder-count="2">
+          <button onClick="{{ n.onClick }}" style="{{ n.style }}">
+            <span style="display:flex;">{{ n.icon }}</span>
+            <span style="flex:1;text-align:left;">{{ n.label }}</span>
+            <span style="{{ n.badgeStyle }}">{{ n.badge }}</span>
+          </button>
         </sc-for>
+      </nav>
+      <div style="height:1px;margin:2px 12px 0;background:var(--c-E1E9EF,#E1E9EF);flex:none;"></div>
+      <div style="display:flex;flex-direction:column;gap:6px;min-height:0;flex:1;">
+        <div class="ov-side-scroll">
+          <sc-for list="{{ sideRows }}" as="r" hint-placeholder-count="8">
+            <sc-if value="{{ r.isFolder }}">
+              <div onMouseEnter="{{ r.onEnter }}" onMouseLeave="{{ r.onLeave }}" onDragOver="{{ r.onDragOver }}" onDragLeave="{{ r.onDragLeave }}" onDrop="{{ r.onDrop }}" style="{{ r.style }}">
+                <button onClick="{{ r.onToggle }}" style="{{ r.chevStyle }}">{{ ic14.chevronRight }}</button>
+                <sc-if value="{{ r.notRenaming }}">
+                  <span onClick="{{ r.onToggle }}" onDoubleClick="{{ r.onStartRename }}" title="Clique duas vezes para renomear" style="{{ r.nameStyle }}">{{ r.name }}</span>
+                </sc-if>
+                <sc-if value="{{ r.isRenaming }}">
+                  <input data-rename="1" value="{{ r.renameValue }}" onChange="{{ r.onRenameChange }}" onKeyDown="{{ r.onRenameKey }}" onBlur="{{ r.onRenameCommit }}" style="flex:1;min-width:0;height:26px;border-radius:8px;border:1.5px solid var(--accent,#F56738);padding:0 8px;font:inherit;font-size:13px;font-weight:600;outline:none;background:var(--c-FFFFFF,#fff);color:var(--c-121619,#121619);">
+                </sc-if>
+                <span style="{{ r.countStyle }}">{{ r.count }}</span>
+                <div style="{{ r.actionsStyle }}">
+                  <button onClick="{{ r.onAddProject }}" title="Novo projeto nesta pasta" style="width:24px;height:24px;border-radius:7px;border:none;background:transparent;color:var(--c-697077,#697077);display:grid;place-items:center;cursor:pointer;padding:0;" style-hover="background:var(--c-E4E9EF,#E4E9EF);color:var(--c-121619,#121619);">{{ ic14.plus }}</button>
+                  <button onClick="{{ r.onAddSub }}" title="Nova subpasta" style="width:24px;height:24px;border-radius:7px;border:none;background:transparent;color:var(--c-697077,#697077);display:grid;place-items:center;cursor:pointer;padding:0;" style-hover="background:var(--c-E4E9EF,#E4E9EF);color:var(--c-121619,#121619);">{{ ic14.folderPlus }}</button>
+                </div>
+              </div>
+            </sc-if>
+            <sc-if value="{{ r.isPriority }}">
+              <div onDragOver="{{ r.onDragOver }}" onDragLeave="{{ r.onDragLeave }}" onDrop="{{ r.onDrop }}" style="{{ r.style }}">
+                <span style="display:flex;color:var(--c-CE4242,#CE4242);flex:none;">{{ ic14.alert }}</span>
+                <span style="{{ r.nameStyle }}">Prioridade</span>
+                <span style="{{ r.countStyle }}">{{ r.count }}</span>
+              </div>
+            </sc-if>
+            <sc-if value="{{ r.isProject }}">
+              <div draggable="true" onDragStart="{{ r.onDragStart }}" onDragEnd="{{ r.onDragEnd }}" onDragOver="{{ r.onDragOver }}" onDrop="{{ r.onDrop }}" title="Arraste para outra pasta" style="{{ r.style }}">
+                <span onClick="{{ r.onClick }}" style="{{ r.dotStyle }}"></span>
+                <span onClick="{{ r.onClick }}" style="flex:1;min-width:0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;">{{ r.name }}</span>
+                <button type="button" onClick="{{ r.onUrgent }}" title="{{ r.urgentTitle }}" aria-pressed="{{ r.urgent }}" style="{{ r.urgentBtn }}" style-hover="filter:brightness(0.92);">{{ ic14.alert }}</button>
+                <span style="{{ r.daysStyle }}">{{ r.days }}</span>
+              </div>
+            </sc-if>
+          </sc-for>
+        </div>
       </div>
-    </div>
-    <div style="display:flex;flex-direction:column;gap:8px;position:relative;">
-      <sc-if value="{{ colorOpen }}" hint-placeholder-val="{{ false }}">
-        <div style="position:absolute;left:0;right:0;bottom:calc(100% + 8px);z-index:31;background:var(--ov-menu,#fff);border:1px solid var(--c-E1E9EF,#E1E9EF);border-radius:18px;box-shadow:0 18px 44px rgba(18,22,25,.18);padding:14px;display:flex;flex-direction:column;gap:14px;max-height:min(70vh,520px);overflow:auto;">
-          <div style="display:flex;flex-direction:column;gap:8px;">
-            <span style="font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--c-878D96,#878D96);">Aparência</span>
-            <div style="display:flex;gap:6px;">
-              <sc-for list="{{ colorModes }}" as="m" hint-placeholder-count="3">
-                <button type="button" onClick="{{ m.onClick }}" style="{{ m.style }}">{{ m.label }}</button>
+    </sc-if>
+    <sc-if value="{{ isDiscovery }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column;gap:16px;min-height:0;flex:1;">
+        <button type="button" onClick="{{ dc.onNew }}" style="height:40px;border-radius:12px;border:none;background:#121619;color:#FFFFFF;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;font-family:inherit;flex:none;">{{ dc.plus }}Novo discovery</button>
+        <div class="ov-side-scroll" style="display:flex;flex-direction:column;gap:12px;">
+          <div style="display:flex;flex-direction:column;gap:4px;">
+            <button type="button" onClick="{{ dc.onToggleActive }}" aria-expanded="{{ dc.activeOpen }}" style="display:flex;align-items:center;gap:8px;padding:6px 8px;border:none;background:transparent;color:var(--c-121619,#121619);font-size:13px;font-weight:600;cursor:pointer;text-align:left;font-family:inherit;">
+              <span style="{{ dc.activeChev }}">{{ dc.chevron }}</span>
+              <span>Em andamento</span>
+              <span style="font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;background:#FFF2EC;color:#8A2606;">{{ dc.activeCount }}</span>
+            </button>
+            <sc-if value="{{ dc.activeEmpty }}" hint-placeholder-val="{{ false }}">
+              <div style="font-size:12px;color:#5A6A75;padding:4px 8px 8px 28px;">Nenhum discovery em andamento</div>
+            </sc-if>
+            <sc-if value="{{ dc.activeShow }}" hint-placeholder-val="{{ false }}">
+              <sc-for list="{{ dc.activeItems }}" as="it" hint-placeholder-count="2">
+                <button type="button" class="dc-item" onClick="{{ it.onClick }}" aria-current="{{ it.current }}" style="{{ it.style }}">
+                  <span style="font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;">{{ it.name }}</span>
+                  <span style="display:flex;align-items:center;gap:6px;font-size:12px;color:#5A6A75;"><span style="{{ it.dotStyle }}"></span>{{ it.stage }}</span>
+                </button>
               </sc-for>
-            </div>
-            <sc-for list="{{ modeColors }}" as="c" hint-placeholder-count="1">
-              <div style="display:flex;flex-direction:column;gap:6px;">
-                <span style="font-size:13px;font-weight:600;color:var(--c-343A3F,#343A3F);">{{ c.label }}</span>
-                <div style="display:flex;align-items:center;gap:8px;">
-                  <input class="ov-color" type="color" value="{{ c.picker }}" onChange="{{ c.onPick }}" title="Escolher cor" aria-label="{{ c.pickLabel }}">
-                  <input value="{{ c.hex }}" onChange="{{ c.onHex }}" onBlur="{{ c.onHexBlur }}" spellcheck="false" placeholder="#F2F4F8" style="flex:1;min-width:0;height:32px;border-radius:8px;border:1px solid var(--c-E1E9EF,#E1E9EF);background:var(--c-FFFFFF,#fff);padding:0 8px;font-family:var(--font-mono);font-size:12px;font-weight:600;letter-spacing:0.02em;color:var(--c-121619,#121619);outline:none;">
-                </div>
-                <label style="display:flex;align-items:center;gap:8px;">
-                  <span style="font-size:11px;font-weight:600;color:var(--c-878D96,#878D96);flex:none;">Transparência</span>
-                  <input type="range" min="0" max="100" value="{{ c.alpha }}" onChange="{{ c.onAlpha }}" style="flex:1;min-width:0;accent-color:var(--c-121619,#121619);">
-                  <span style="width:36px;text-align:right;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--c-343A3F,#343A3F);">{{ c.alphaLabel }}</span>
-                </label>
-              </div>
-            </sc-for>
+            </sc-if>
           </div>
-          <div style="height:1px;background:var(--c-E1E9EF,#E1E9EF);"></div>
-          <div style="display:flex;flex-direction:column;gap:10px;">
-            <span style="font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--c-878D96,#878D96);">Alerta</span>
-            <sc-for list="{{ alertColors }}" as="c" hint-placeholder-count="3">
-              <div style="display:flex;flex-direction:column;gap:6px;">
-                <span style="font-size:13px;font-weight:600;color:var(--c-343A3F,#343A3F);">{{ c.label }}</span>
-                <div style="display:flex;align-items:center;gap:8px;">
-                  <input class="ov-color" type="color" value="{{ c.picker }}" onChange="{{ c.onPick }}" title="Escolher cor" aria-label="{{ c.pickLabel }}">
-                  <input value="{{ c.hex }}" onChange="{{ c.onHex }}" onBlur="{{ c.onHexBlur }}" spellcheck="false" placeholder="#F56738" style="flex:1;min-width:0;height:32px;border-radius:8px;border:1px solid var(--c-E1E9EF,#E1E9EF);background:var(--c-FFFFFF,#fff);padding:0 8px;font-family:var(--font-mono);font-size:12px;font-weight:600;letter-spacing:0.02em;color:var(--c-121619,#121619);outline:none;">
-                </div>
-                <label style="display:flex;align-items:center;gap:8px;">
-                  <span style="font-size:11px;font-weight:600;color:var(--c-878D96,#878D96);flex:none;">Transparência</span>
-                  <input type="range" min="0" max="100" value="{{ c.alpha }}" onChange="{{ c.onAlpha }}" style="flex:1;min-width:0;accent-color:var(--c-121619,#121619);">
-                  <span style="width:36px;text-align:right;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--c-343A3F,#343A3F);">{{ c.alphaLabel }}</span>
-                </label>
-              </div>
-            </sc-for>
+          <div style="display:flex;flex-direction:column;gap:4px;">
+            <button type="button" onClick="{{ dc.onToggleDone }}" aria-expanded="{{ dc.doneOpen }}" style="display:flex;align-items:center;gap:8px;padding:6px 8px;border:none;background:transparent;color:var(--c-121619,#121619);font-size:13px;font-weight:600;cursor:pointer;text-align:left;font-family:inherit;">
+              <span style="{{ dc.doneChev }}">{{ dc.chevron }}</span>
+              <span>Concluídos</span>
+              <span style="font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;background:#E3F7F1;color:#0B4D3D;">{{ dc.doneCount }}</span>
+            </button>
+            <sc-if value="{{ dc.doneEmpty }}" hint-placeholder-val="{{ false }}">
+              <div style="font-size:12px;color:#5A6A75;padding:4px 8px 8px 28px;">Nenhum discovery concluído</div>
+            </sc-if>
+            <sc-if value="{{ dc.doneShow }}" hint-placeholder-val="{{ false }}">
+              <sc-for list="{{ dc.doneItems }}" as="it" hint-placeholder-count="1">
+                <button type="button" class="dc-item" onClick="{{ it.onClick }}" aria-current="{{ it.current }}" style="{{ it.style }}">
+                  <span style="font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;">{{ it.name }}</span>
+                  <span style="display:flex;align-items:center;gap:6px;font-size:12px;color:#5A6A75;"><span style="{{ it.dotStyle }}"></span>{{ it.stage }}</span>
+                </button>
+              </sc-for>
+            </sc-if>
           </div>
         </div>
-      </sc-if>
+      </div>
+    </sc-if>
+    <div style="display:flex;flex-direction:column;gap:8px;position:relative;">
       <sc-if value="{{ sbShowStatus }}" hint-placeholder-val="{{ false }}">
         <div style="{{ sbPillStyle }}"><span style="{{ sbDotStyle }}"></span><span style="flex:1;text-align:left;">{{ sbPillLabel }}</span></div>
       </sc-if>
@@ -256,7 +292,7 @@
           <span style="font-size:13px;font-weight:600;color:var(--c-121619,#121619);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ userLabel }}</span>
           <span style="font-size:11px;color:var(--c-878D96,#878D96);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ userSub }}</span>
         </div>
-        <button onClick="{{ onColors }}" title="Cores" style="width:30px;height:30px;border-radius:9px;border:none;background:transparent;color:var(--accent,#F56738);display:grid;place-items:center;cursor:pointer;flex:none;" style-hover="background:var(--c-E4E9EF,#E4E9EF);color:var(--c-121619,#121619);">{{ ic14.palette }}</button>
+        <button onClick="{{ onColors }}" title="Configurações" style="width:30px;height:30px;border-radius:9px;border:none;background:transparent;color:var(--accent,#F56738);display:grid;place-items:center;cursor:pointer;flex:none;" style-hover="background:var(--c-E4E9EF,#E4E9EF);color:var(--c-121619,#121619);">{{ ic14.sliders }}</button>
         <button onClick="{{ onLogout }}" title="Sair" style="width:30px;height:30px;border-radius:9px;border:none;background:transparent;color:var(--c-697077,#697077);display:grid;place-items:center;cursor:pointer;flex:none;" style-hover="background:var(--c-FDECEC,#FDECEC);color:var(--c-CE4242,#CE4242);">{{ ic14.logOut }}</button>
       </div>
     </div>
@@ -272,7 +308,7 @@
             <h1 style="margin:0;font-size:48px;line-height:52px;font-weight:700;letter-spacing:-0.04em;">{{ mineGreet }}</h1>
             <p style="margin:0;font-size:16px;line-height:24px;color:var(--c-878D96,#878D96);">{{ mineLead }}</p>
           </div>
-          <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
             <div style="display:flex;flex-direction:column;gap:8px;min-width:168px;">
               <div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;">
                 <span style="font-size:13px;font-weight:600;color:var(--c-5A6A75,#5A6A75);">Ritmo de hoje</span>
@@ -301,13 +337,12 @@
           <div onClick="{{ onMinePickClose }}" style="position:fixed;inset:0;z-index:30;"></div>
         </sc-if>
         <sc-for list="{{ mineGroups }}" as="g" hint-placeholder-count="2">
-          <section style="display:flex;flex-direction:column;gap:6px;">
-            <div style="display:flex;align-items:center;gap:12px;padding:10px 6px 12px;">
-              <span style="font-size:14px;font-weight:700;color:var(--c-343A3F,#343A3F);">{{ g.label }}</span>
+          <section style="display:flex;flex-direction:column;gap:2px;">
+            <div style="display:flex;align-items:center;gap:10px;padding:8px 4px 6px;">
+              <span style="font-size:13px;font-weight:700;color:var(--c-343A3F,#343A3F);">{{ g.label }}</span>
               <span style="min-width:22px;height:22px;padding:0 7px;border-radius:999px;background:color-mix(in srgb, var(--accent,#F56738) 14%, #fff);color:var(--accent,#F56738);font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;">{{ g.count }}</span>
               <span style="flex:1;height:1px;background:var(--c-EBEBEB,#EBEBEB);"></span>
               <sc-if value="{{ g.hasHint }}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:var(--c-A2A9B0,#A2A9B0);">{{ g.hint }}</span></sc-if>
-              <sc-if value="{{ g.canClear }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ onMineClearDone }}" style="border:none;background:transparent;font:inherit;font-size:13px;font-weight:600;color:var(--c-878D96,#878D96);cursor:pointer;padding:4px 8px;border-radius:8px;" style-hover="background:var(--c-F2F4F8,#F2F4F8);color:var(--c-121619,#121619);">Limpar</button></sc-if>
             </div>
             <sc-for list="{{ g.items }}" as="t" hint-placeholder-count="3">
               <div style="{{ t.rowStyle }}" style-hover="background:var(--c-F7F9FB,#F7F9FB);">
@@ -317,21 +352,33 @@
                 <sc-if value="{{ t.showRemind }}" hint-placeholder-val="{{ false }}">
                   <button type="button" aria-pressed="{{ t.remindOn }}" aria-label="{{ t.remindLabel }}" title="Lembrar o tempo todo" onClick="{{ t.onRemind }}" style="{{ t.remindStyle }}"><span style="{{ t.remindKnob }}">{{ t.bell }}</span></button>
                 </sc-if>
-                <span style="position:relative;display:inline-flex;align-items:center;gap:6px;">
+                <span style="position:relative;display:inline-flex;align-items:center;gap:4px;">
                   <button type="button" onClick="{{ t.onPick }}" style="{{ t.projectStyle }}"><sc-if value="{{ t.hasProject }}" hint-placeholder-val="{{ false }}"><span style="{{ t.projectDot }}"></span></sc-if><sc-if value="{{ t.noProject }}" hint-placeholder-val="{{ true }}">{{ ic14.folder }}</sc-if>{{ t.projectLabel }}</button>
                   <sc-if value="{{ t.canSend }}" hint-placeholder-val="{{ false }}">
                     <button type="button" onClick="{{ t.onSend }}" title="Levar para as tarefas deste projeto" style="{{ t.sendStyle }}">{{ ic14.plus }}</button>
                   </sc-if>
                   <sc-if value="{{ t.pickOpen }}" hint-placeholder-val="{{ false }}">
-                    <div style="position:absolute;top:calc(100% + 10px);right:0;width:268px;max-height:320px;overflow:auto;background:var(--ov-menu,#fff);border:1px solid var(--c-E1E9EF,#E1E9EF);border-radius:16px;box-shadow:0 18px 44px rgba(6,9,13,0.16);padding:8px;display:flex;flex-direction:column;gap:4px;z-index:2;">
-                      <button type="button" onClick="{{ t.onClearProject }}" style="height:40px;border:none;border-radius:10px;background:transparent;font:inherit;font-size:13px;font-weight:600;text-align:left;padding:0 12px;cursor:pointer;color:var(--c-5A6A75,#5A6A75);">Sem projeto</button>
-                      <sc-for list="{{ t.choices }}" as="c" hint-placeholder-count="4">
-                        <button type="button" onClick="{{ c.onClick }}" style="height:40px;border:none;border-radius:10px;background:transparent;font:inherit;font-size:13px;font-weight:600;text-align:left;padding:0 12px;cursor:pointer;color:var(--c-121619,#121619);display:flex;align-items:center;gap:10px;" style-hover="background:var(--c-F2F4F8,#F2F4F8);"><span style="{{ c.dot }}"></span><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ c.label }}</span></button>
-                      </sc-for>
+                    <div style="position:absolute;top:calc(100% + 4px);right:0;width:220px;background:var(--ov-menu,#fff);border:1px solid var(--c-E1E9EF,#E1E9EF);border-radius:10px;box-shadow:0 10px 24px rgba(18,22,25,0.12);padding:4px;display:flex;flex-direction:column;gap:2px;z-index:2;">
+                      <div style="display:flex;align-items:center;gap:6px;height:28px;padding:0 7px;border-radius:7px;background:var(--c-F2F4F8,#F2F4F8);">
+                        <span style="display:flex;color:var(--c-878D96,#878D96);flex:none;">{{ ic14.search }}</span>
+                        <input type="text" value="{{ minePickQ }}" onChange="{{ onMinePickQ }}" placeholder="Buscar projeto" style="flex:1;min-width:0;border:none;outline:none;background:transparent;font:inherit;font-size:12px;font-weight:500;color:var(--c-121619,#121619);padding:0;">
+                      </div>
+                      <div style="max-height:200px;overflow:auto;display:flex;flex-direction:column;gap:4px;padding-top:2px;">
+                        <button type="button" onClick="{{ t.onClearProject }}" style="{{ t.clearProjectStyle }}" style-hover="background:var(--c-F2F4F8,#F2F4F8);">Sem projeto</button>
+                        <sc-for list="{{ t.choices }}" as="c" hint-placeholder-count="4">
+                          <button type="button" onClick="{{ c.onClick }}" style="{{ c.style }}" style-hover="background:var(--c-F2F4F8,#F2F4F8);"><span style="{{ c.dot }}"></span><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ c.label }}</span></button>
+                        </sc-for>
+                        <sc-if value="{{ t.choicesEmpty }}" hint-placeholder-val="{{ false }}">
+                          <div style="padding:8px 7px;font-size:12px;color:var(--c-878D96,#878D96);">Nenhum projeto encontrado</div>
+                        </sc-if>
+                      </div>
                     </div>
                   </sc-if>
                 </span>
-                <button onClick="{{ t.onDelete }}" title="Remover" style="width:28px;height:28px;border-radius:8px;border:none;background:transparent;color:var(--c-C1C7CD,#C1C7CD);display:grid;place-items:center;cursor:pointer;" style-hover="background:var(--c-FDECEC,#FDECEC);color:var(--c-CE4242,#CE4242);">{{ ic14.x }}</button>
+                <span style="display:inline-flex;align-items:center;gap:0;">
+                  <button type="button" onClick="{{ t.onConfirm }}" title="Confirmar conclusão" aria-label="Confirmar conclusão" style="{{ t.confirmStyle }}" style-hover="background:var(--c-E3F7F1,#E3F7F1);color:var(--c-0B4D3D,#0B4D3D);">{{ ic14.check }}</button>
+                  <button type="button" onClick="{{ t.onDelete }}" title="Remover" style="width:24px;height:24px;border-radius:6px;border:none;background:transparent;color:var(--c-C1C7CD,#C1C7CD);display:grid;place-items:center;cursor:pointer;" style-hover="background:var(--c-FDECEC,#FDECEC);color:var(--c-CE4242,#CE4242);">{{ ic14.x }}</button>
+                </span>
               </div>
             </sc-for>
           </section>
@@ -749,6 +796,224 @@
       </sc-if>
     </sc-if>
 
+    <sc-if value="{{ isDiscovery }}" hint-placeholder-val="{{ false }}">
+      <div class="dc-root" data-screen-label="Discovery" style="min-height:100%;padding:28px clamp(16px,3vw,40px) 48px;box-sizing:border-box;">
+        <sc-if value="{{ dc.none }}" hint-placeholder-val="{{ false }}">
+          <div style="max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:12px;">
+            <span style="font-size:12px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#D94616;">Discovery</span>
+            <p style="margin:0;font-size:15px;line-height:1.45;color:#5A6A75;">Nenhum discovery ainda. Clique em "Novo discovery" para começar.</p>
+          </div>
+        </sc-if>
+        <sc-if value="{{ dc.has }}" hint-placeholder-val="{{ true }}">
+          <div style="max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:28px;">
+            <header style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;">
+              <div style="display:flex;flex-direction:column;gap:6px;flex:1 1 320px;min-width:0;">
+                <span style="font-size:12px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#D94616;">Discovery</span>
+                <label for="dc-name" class="dc-sr">Nome do discovery</label>
+                <input id="dc-name" type="text" value="{{ dc.name }}" onChange="{{ dc.onName }}" placeholder="Dê um nome ao discovery" style="width:100%;border:none;background:transparent;padding:0;font-size:32px;font-weight:700;letter-spacing:-0.03em;color:#121619;border-radius:6px;">
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button type="button" onClick="{{ dc.onGuided }}" aria-pressed="{{ dc.guidedPressed }}" style="{{ dc.guidedStyle }}">Guiado</button>
+                <button type="button" onClick="{{ dc.onDoc }}" aria-pressed="{{ dc.docPressed }}" style="{{ dc.docStyle }}">Documento</button>
+              </div>
+            </header>
+
+                <nav aria-label="Etapas do discovery" style="display:flex;flex-wrap:wrap;gap:8px;">
+                  <sc-for list="{{ dc.steps }}" as="st" hint-placeholder-count="5">
+                    <button type="button" onClick="{{ st.onClick }}" aria-current="{{ st.current }}" style="{{ st.style }}">
+                      <span style="{{ st.circleStyle }}">{{ st.mark }}</span>
+                      <span style="display:flex;flex-direction:column;min-width:0;">
+                        <span style="font-size:13px;font-weight:600;">{{ st.title }}</span>
+                        <span style="font-size:11px;color:#5A6A75;">{{ st.status }}</span>
+                      </span>
+                    </button>
+                  </sc-for>
+                </nav>
+
+                <div style="display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start;">
+                  <sc-if value="{{ dc.guided }}" hint-placeholder-val="{{ true }}">
+                    <div style="flex:999 1 460px;display:flex;flex-direction:column;gap:22px;min-width:0;">
+                      <div style="background:#F2F4F8;border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:6px;">
+                        <span style="font-size:12px;font-weight:600;color:#5A6A75;">{{ dc.stepLabel }}</span>
+                        <span style="font-size:15px;line-height:1.45;">{{ dc.why }}</span>
+                      </div>
+                      <sc-for list="{{ dc.fields }}" as="f" hint-placeholder-count="3">
+                        <div style="display:flex;flex-direction:column;gap:6px;">
+                          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                            <sc-if value="{{ f.isChips }}" hint-placeholder-val="{{ false }}">
+                              <span id="{{ f.labelId }}" style="font-size:14px;font-weight:600;">{{ f.label }}</span>
+                            </sc-if>
+                            <sc-if value="{{ f.isText }}" hint-placeholder-val="{{ true }}">
+                              <label for="{{ f.id }}" style="font-size:14px;font-weight:600;">{{ f.label }}</label>
+                            </sc-if>
+                            <sc-if value="{{ f.isArea }}" hint-placeholder-val="{{ false }}">
+                              <label for="{{ f.id }}" style="font-size:14px;font-weight:600;">{{ f.label }}</label>
+                            </sc-if>
+                            <sc-if value="{{ f.essential }}" hint-placeholder-val="{{ false }}">
+                              <span style="font-size:11px;font-weight:600;background:#FFF2EC;color:#8A2606;border-radius:999px;padding:1px 8px;">essencial</span>
+                            </sc-if>
+                          </div>
+                          <span style="font-size:13px;color:#5A6A75;line-height:1.4;">{{ f.help }}</span>
+                          <sc-if value="{{ f.isText }}" hint-placeholder-val="{{ true }}">
+                            <input id="{{ f.id }}" type="text" value="{{ f.value }}" onChange="{{ f.onChange }}" placeholder="{{ f.ph }}" style="height:46px;padding:0 14px;border:1px solid #C1C7CD;border-radius:10px;font-size:15px;color:#121619;background:#FFFFFF;width:100%;">
+                          </sc-if>
+                          <sc-if value="{{ f.isArea }}" hint-placeholder-val="{{ false }}">
+                            <textarea id="{{ f.id }}" rows="3" value="{{ f.value }}" onChange="{{ f.onChange }}" placeholder="{{ f.ph }}" style="padding:12px 14px;border:1px solid #C1C7CD;border-radius:10px;font-size:15px;line-height:1.45;resize:vertical;color:#121619;background:#FFFFFF;width:100%;"></textarea>
+                          </sc-if>
+                          <sc-if value="{{ f.isChips }}" hint-placeholder-val="{{ false }}">
+                            <div role="group" aria-labelledby="{{ f.labelId }}" style="display:flex;flex-wrap:wrap;gap:8px;">
+                              <sc-for list="{{ f.chips }}" as="c" hint-placeholder-count="3">
+                                <button type="button" onClick="{{ c.onClick }}" aria-pressed="{{ c.pressed }}" style="{{ c.style }}">{{ c.label }}</button>
+                              </sc-for>
+                            </div>
+                          </sc-if>
+                        </div>
+                      </sc-for>
+                      <div style="border-top:1px solid #E1E9EF;padding-top:8px;display:flex;justify-content:space-between;align-items:center;gap:12px;">
+                        <button type="button" onClick="{{ dc.onBack }}" disabled="{{ dc.backDisabled }}" style="{{ dc.backStyle }}">Voltar</button>
+                        <button type="button" onClick="{{ dc.onNext }}" style="height:44px;padding:0 20px;border-radius:12px;border:none;background:#121619;color:#FFFFFF;font-size:14px;font-weight:600;cursor:pointer;">{{ dc.nextLabel }}</button>
+                      </div>
+                    </div>
+                  </sc-if>
+
+                  <sc-if value="{{ dc.doc }}" hint-placeholder-val="{{ false }}">
+                    <article style="flex:999 1 460px;padding:28px;border:1px solid #E1E9EF;border-radius:16px;display:flex;flex-direction:column;gap:24px;min-width:0;">
+                      <div style="display:flex;flex-direction:column;gap:6px;">
+                        <span style="font-size:12px;color:#5A6A75;">Documento de discovery · atualizado agora</span>
+                        <h2 style="margin:0;font-size:22px;font-weight:700;letter-spacing:-0.02em;">{{ dc.docName }}</h2>
+                      </div>
+                      <sc-for list="{{ dc.sections }}" as="sec" hint-placeholder-count="5">
+                        <section style="display:flex;flex-direction:column;gap:12px;">
+                          <h3 style="margin:0;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:#D94616;">{{ sec.title }}</h3>
+                          <sc-for list="{{ sec.rows }}" as="row" hint-placeholder-count="2">
+                            <div style="display:flex;flex-wrap:wrap;gap:8px 16px;">
+                              <span style="flex:0 0 200px;font-size:13px;font-weight:600;color:#343A3F;">{{ row.label }}</span>
+                              <span style="{{ row.style }}">{{ row.value }}</span>
+                            </div>
+                          </sc-for>
+                        </section>
+                      </sc-for>
+                    </article>
+                  </sc-if>
+
+                  <aside aria-label="Copiloto" style="flex:1 1 280px;max-width:360px;display:flex;flex-direction:column;gap:16px;min-width:0;">
+                    <div style="background:#121619;color:#FFFFFF;border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px;">
+                      <span style="font-size:11px;font-weight:600;text-transform:uppercase;color:#C1C7CD;">Prontidão para decidir</span>
+                      <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;">
+                        <span style="{{ dc.levelStyle }}">{{ dc.level }}</span>
+                        <span style="font-size:13px;color:#C1C7CD;">{{ dc.levelCount }}</span>
+                      </div>
+                      <div style="height:6px;background:#343A3F;border-radius:999px;overflow:hidden;"><span style="{{ dc.barStyle }}"></span></div>
+                      <span style="font-size:13px;color:#DDE1E6;line-height:1.45;">{{ dc.reason }}</span>
+                    </div>
+                    <div style="border:1px solid #E1E9EF;border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px;">
+                      <div style="display:flex;align-items:center;gap:8px;">
+                        <span style="width:24px;height:24px;border-radius:8px;background:#FFF2EC;display:grid;place-items:center;flex:none;">{{ dc.bulb }}</span>
+                        <span style="font-size:14px;font-weight:600;">Copiloto</span>
+                      </div>
+                      <sc-for list="{{ dc.alerts }}" as="a" hint-placeholder-count="1">
+                        <div style="background:#F2F4F8;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:4px;">
+                          <span style="font-size:13px;font-weight:600;">{{ a.title }}</span>
+                          <span style="font-size:13px;color:#343A3F;line-height:1.45;">{{ a.body }}</span>
+                        </div>
+                      </sc-for>
+                      <sc-if value="{{ dc.noAlerts }}" hint-placeholder-val="{{ false }}">
+                        <span style="font-size:13px;color:#5A6A75;">Nenhum alerta. O raciocínio está consistente até aqui.</span>
+                      </sc-if>
+                    </div>
+                    <div style="border:1px solid #E1E9EF;border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:8px;">
+                      <span style="font-size:14px;font-weight:600;">Checklist essencial</span>
+                      <sc-for list="{{ dc.checklist }}" as="k" hint-placeholder-count="6">
+                        <div style="display:flex;align-items:center;gap:10px;">
+                          <span style="{{ k.boxStyle }}">{{ k.check }}</span>
+                          <span style="{{ k.textStyle }}">{{ k.label }}</span>
+                        </div>
+                      </sc-for>
+                    </div>
+                  </aside>
+                </div>
+              </div>
+            </sc-if>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isSettings }}" hint-placeholder-val="{{ false }}">
+      <div data-screen-label="Configurações" style="max-width:760px;margin:0 auto;padding:48px 40px 96px;display:flex;flex-direction:column;gap:28px;">
+        <header style="display:flex;flex-direction:column;gap:6px;">
+          <span style="font-size:12px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--accent,#F56738);">Conta</span>
+          <h1 style="margin:0;font-size:36px;line-height:42px;font-weight:700;letter-spacing:-0.03em;">Configurações</h1>
+          <p style="margin:0;font-size:15px;line-height:22px;color:var(--c-5A6A75,#5A6A75);">Escolha o layout dos lembretes e personalize as cores do app.</p>
+        </header>
+
+        <section style="display:flex;flex-direction:column;gap:12px;">
+          <div style="display:flex;flex-direction:column;gap:4px;">
+            <h2 style="margin:0;font-size:16px;font-weight:700;">Layout dos lembretes</h2>
+            <p style="margin:0;font-size:13px;color:var(--c-878D96,#878D96);">Como os lembretes urgentes aparecem na tela.</p>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">
+            <button type="button" onClick="{{ onRemindLayoutBar }}" aria-pressed="{{ remindLayoutBar }}" style="{{ remindLayoutBarStyle }}">
+              <span style="font-size:14px;font-weight:700;">Tarja</span>
+              <span style="font-size:12px;line-height:18px;color:var(--c-5A6A75,#5A6A75);text-align:left;">Barra no topo com lista ao clicar em Ver.</span>
+              <span style="height:34px;border-radius:999px;background:#121619;display:flex;align-items:center;padding:0 10px;gap:8px;margin-top:4px;">
+                <span style="width:16px;height:16px;border-radius:50%;background:var(--accent,#F56738);flex:none;"></span>
+                <span style="flex:1;height:6px;border-radius:999px;background:rgba(255,255,255,.35);"></span>
+                <span style="width:28px;height:16px;border-radius:999px;background:#fff;flex:none;"></span>
+              </span>
+            </button>
+            <button type="button" onClick="{{ onRemindLayoutPostit }}" aria-pressed="{{ remindLayoutPostit }}" style="{{ remindLayoutPostitStyle }}">
+              <span style="font-size:14px;font-weight:700;">Post-it</span>
+              <span style="font-size:12px;line-height:18px;color:var(--c-5A6A75,#5A6A75);text-align:left;">Notas soltas na tela; arraste e a posição fica salva.</span>
+              <span style="position:relative;height:52px;margin-top:4px;">
+                <span style="position:absolute;left:8px;top:6px;width:70px;height:40px;border-radius:3px;background:#FFE8A3;box-shadow:1px 3px 8px rgba(18,22,25,.14);transform:rotate(-4deg);"></span>
+                <span style="position:absolute;left:56px;top:10px;width:70px;height:40px;border-radius:3px;background:#FFD36A;box-shadow:1px 3px 8px rgba(18,22,25,.14);transform:rotate(5deg);"></span>
+              </span>
+            </button>
+          </div>
+        </section>
+
+        <section style="display:flex;flex-direction:column;gap:12px;padding:18px;border:1px solid var(--c-E1E9EF,#E1E9EF);border-radius:16px;background:var(--c-FFFFFF,#fff);">
+          <span style="font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--c-878D96,#878D96);">Aparência</span>
+          <div style="display:flex;gap:6px;">
+            <sc-for list="{{ colorModes }}" as="m" hint-placeholder-count="3">
+              <button type="button" onClick="{{ m.onClick }}" style="{{ m.style }}">{{ m.label }}</button>
+            </sc-for>
+          </div>
+          <sc-for list="{{ modeColors }}" as="c" hint-placeholder-count="1">
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <span style="font-size:13px;font-weight:600;color:var(--c-343A3F,#343A3F);">{{ c.label }}</span>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <input class="ov-color" type="color" value="{{ c.picker }}" onChange="{{ c.onPick }}" title="Escolher cor" aria-label="{{ c.pickLabel }}">
+                <input value="{{ c.hex }}" onChange="{{ c.onHex }}" onBlur="{{ c.onHexBlur }}" spellcheck="false" placeholder="#F2F4F8" style="flex:1;min-width:0;height:32px;border-radius:8px;border:1px solid var(--c-E1E9EF,#E1E9EF);background:var(--c-FFFFFF,#fff);padding:0 8px;font-family:var(--font-mono);font-size:12px;font-weight:600;letter-spacing:0.02em;color:var(--c-121619,#121619);outline:none;">
+              </div>
+              <label style="display:flex;align-items:center;gap:8px;">
+                <span style="font-size:11px;font-weight:600;color:var(--c-878D96,#878D96);flex:none;">Transparência</span>
+                <input type="range" min="0" max="100" value="{{ c.alpha }}" onChange="{{ c.onAlpha }}" style="flex:1;min-width:0;accent-color:var(--c-121619,#121619);">
+                <span style="width:36px;text-align:right;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--c-343A3F,#343A3F);">{{ c.alphaLabel }}</span>
+              </label>
+            </div>
+          </sc-for>
+        </section>
+
+        <section style="display:flex;flex-direction:column;gap:12px;padding:18px;border:1px solid var(--c-E1E9EF,#E1E9EF);border-radius:16px;background:var(--c-FFFFFF,#fff);">
+          <span style="font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--c-878D96,#878D96);">Alerta</span>
+          <sc-for list="{{ alertColors }}" as="c" hint-placeholder-count="3">
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <span style="font-size:13px;font-weight:600;color:var(--c-343A3F,#343A3F);">{{ c.label }}</span>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <input class="ov-color" type="color" value="{{ c.picker }}" onChange="{{ c.onPick }}" title="Escolher cor" aria-label="{{ c.pickLabel }}">
+                <input value="{{ c.hex }}" onChange="{{ c.onHex }}" onBlur="{{ c.onHexBlur }}" spellcheck="false" placeholder="#F56738" style="flex:1;min-width:0;height:32px;border-radius:8px;border:1px solid var(--c-E1E9EF,#E1E9EF);background:var(--c-FFFFFF,#fff);padding:0 8px;font-family:var(--font-mono);font-size:12px;font-weight:600;letter-spacing:0.02em;color:var(--c-121619,#121619);outline:none;">
+              </div>
+              <label style="display:flex;align-items:center;gap:8px;">
+                <span style="font-size:11px;font-weight:600;color:var(--c-878D96,#878D96);flex:none;">Transparência</span>
+                <input type="range" min="0" max="100" value="{{ c.alpha }}" onChange="{{ c.onAlpha }}" style="flex:1;min-width:0;accent-color:var(--c-121619,#121619);">
+                <span style="width:36px;text-align:right;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--c-343A3F,#343A3F);">{{ c.alphaLabel }}</span>
+              </label>
+            </div>
+          </sc-for>
+        </section>
+      </div>
+    </sc-if>
+
   </main>
 
   <sc-if value="{{ fmtOpen }}" hint-placeholder-val="{{ false }}">
@@ -976,6 +1241,76 @@ const mkIcon = (name, size, sw) => {
 const IC = {}, IC14 = {};
 Object.keys(ICONS).forEach(k => { IC[k] = mkIcon(k, 18, 1.75); IC14[k] = mkIcon(k, 15, 2); });
 
+const DC_STEPS = [
+  { title: 'Enquadrar', why: 'Separe problema de solução e defina qual decisão este discovery vai destravar. Sem decisão, não há motivo para investigar.', fields: [
+    { key: 'problema', label: 'Qual é o problema?', help: 'A dor de quem, em uma frase. Sem citar a solução.', ph: 'Ex.: Imobiliárias recebem poucos leads pelo site', type: 'text', essential: true, short: 'Problema definido' },
+    { key: 'decisao', label: 'Que decisão você vai tomar no fim?', help: 'Se nenhuma decisão muda com a resposta, não precisa de discovery.', ph: 'Ex.: Priorizar ou não um novo fluxo de contato no Q1', type: 'text', essential: true, short: 'Decisão clara' },
+    { key: 'hipotese', label: 'Qual é a sua hipótese?', help: 'Formato: "Acreditamos que X acontece porque Y."', ph: 'Acreditamos que… porque…', type: 'multi', essential: true, short: 'Hipótese com causa' },
+  ] },
+  { title: 'Evidência', why: 'Antes de pesquisa nova, levante o que dados, chamados e estudos já dizem. Muitas vezes a resposta já existe.', fields: [
+    { key: 'jaSabemos', label: 'O que já sabemos?', help: 'Dados, chamados, pesquisas antigas, feedback. Cite a fonte de cada item.', ph: 'Ex.: Conversão de 0,8% na página do imóvel (fonte: Dash de Sites)', type: 'multi', essential: true, short: 'Evidência existente' },
+    { key: 'lacuna', label: 'O que ainda não sabemos?', help: 'A incerteza que este discovery precisa reduzir.', ph: 'Ex.: Se o visitante não vê o contato ou não confia nele', type: 'multi' },
+  ] },
+  { title: 'Investigar', why: 'Escolha o jeito mais barato e rápido de reduzir a incerteza. Entrevista não é o único caminho.', fields: [
+    { key: 'metodo', label: 'Como vai investigar?', help: 'Comece pelo mais barato que responde à lacuna.', type: 'chips', multiple: true, options: ['Análise de dados', 'Entrevistas', 'Teste de protótipo', 'Benchmark', 'Teste A/B'] },
+    { key: 'plano', label: 'Plano', help: 'Com quem, quantos e até quando.', ph: 'Ex.: 6 entrevistas com imobiliárias pequenas até 12/12', type: 'multi' },
+  ] },
+  { title: 'Sintetizar', why: 'Transforme o que você viu e ouviu em uma oportunidade com três métricas: a que sobe, a que explica e a que não pode piorar.', fields: [
+    { key: 'achados', label: 'Principais achados', help: 'Até três. Fato observado, não opinião.', ph: '1.\n2.\n3.', type: 'multi' },
+    { key: 'oportunidade', label: 'Oportunidade principal', help: 'A necessidade do usuário que, resolvida, move o resultado.', ph: 'Ex.: Visitante quer falar com o corretor sem sair do imóvel', type: 'text' },
+    { key: 'norte', label: 'Métrica Norte', help: 'O resultado que deve subir.', ph: 'Ex.: Leads por site por mês', type: 'text' },
+    { key: 'diagnostico', label: 'Métrica Diagnóstico', help: 'O sinal que explica por que o Norte mexeu.', ph: 'Ex.: Cliques no contato do imóvel', type: 'text' },
+    { key: 'saude', label: 'Métrica Saúde', help: 'O que não pode piorar no caminho.', ph: 'Ex.: Taxa de lead inválido', type: 'text' },
+  ] },
+  { title: 'Decidir', why: 'Registre a decisão, o número que a sustenta e o próximo passo com dono. É isso que vira histórico.', fields: [
+    { key: 'veredito', label: 'Decisão', help: 'Seguir, ajustar a hipótese ou parar.', type: 'chips', multiple: false, options: ['Seguir', 'Ajustar', 'Parar'], essential: true, short: 'Decisão registrada' },
+    { key: 'criterio', label: 'Qual número confirma a decisão?', help: 'O "quanto". Ex.: conversão sai de 0,8% para 1,5% em 60 dias.', ph: 'Ex.: Leads por site sobem 20% em 60 dias', type: 'text', essential: true, short: 'Critério com número' },
+    { key: 'proximo', label: 'Próximo passo e dono', help: 'Uma ação, um responsável, uma data.', ph: 'Ex.: Protótipo do contato fixo — Gabriel até 20/12', type: 'text' },
+  ] },
+];
+const DC_FIELDS = DC_STEPS.flatMap(st => st.fields);
+const DC_ESSENTIALS = DC_FIELDS.filter(f => f.essential);
+const dcEmptyData = () => ({ problema: '', decisao: '', hipotese: '', jaSabemos: '', lacuna: '', metodo: [], plano: '', achados: '', oportunidade: '', norte: '', diagnostico: '', saude: '', veredito: '', criterio: '', proximo: '' });
+const dcFilled = v => Array.isArray(v) ? v.length > 0 : String(v == null ? '' : v).trim() !== '';
+const dcStepComplete = (st, d) => st.fields.every(f => dcFilled(d[f.key]));
+const dcDone = x => dcFilled(x.data.veredito);
+const readDiscovery = x => ({ id: String(x.id), name: x.name || '', step: Math.max(0, Math.min(4, Number(x.step) || 0)),
+  data: { ...dcEmptyData(), ...(x.data || {}), metodo: Array.isArray(x.data && x.data.metodo) ? x.data.metodo : [] },
+  createdAt: x.createdAt || Date.now(), updatedAt: x.updatedAt || Date.now() });
+const dcReadiness = d => {
+  const missing = DC_ESSENTIALS.filter(f => !dcFilled(d[f.key]));
+  const ok = DC_ESSENTIALS.length - missing.length;
+  if (missing.length) return { level: 'Baixa', color: '#F56738', ok, reason: 'Limitada pelo item mais fraco: ' + missing[0].short.toLowerCase() + '. A prontidão nunca é média: um essencial vazio segura tudo.' };
+  if (DC_FIELDS.some(f => !dcFilled(d[f.key]))) return { level: 'Média', color: '#FFB938', ok, reason: 'Essenciais ok. Complete a síntese e as métricas para fechar com segurança.' };
+  return { level: 'Alta', color: '#20A483', ok, reason: 'Todas as dimensões preenchidas. Decisão bem sustentada.' };
+};
+const dcAlerts = d => {
+  const out = [];
+  const low = v => String(v || '').toLowerCase();
+  if (['criar', 'fazer', 'implementar', 'adicionar', 'botão', 'botao', 'tela', 'nova funcionalidade', 'lançar'].some(w => low(d.problema).includes(w)))
+    out.push({ title: 'Isso parece solução, não problema', body: 'Reescreva pela dor do usuário. Pergunte: por que alguém precisaria disso? O que acontece de ruim hoje?' });
+  if (dcFilled(d.hipotese) && !low(d.hipotese).includes('porque'))
+    out.push({ title: 'Falta a causa na hipótese', body: 'Hipótese boa explica o porquê. Use: "Acreditamos que X acontece porque Y." É o Y que você vai testar.' });
+  if (!dcFilled(d.jaSabemos) && (d.metodo || []).includes('Entrevistas'))
+    out.push({ title: 'Cheque o que já existe antes de entrevistar', body: 'Dados, chamados e pesquisas antigas podem responder parte da lacuna de graça.' });
+  if (dcFilled(d.criterio) && !/\d/.test(d.criterio))
+    out.push({ title: 'Critério sem número', body: 'Sem número não dá para saber se funcionou. Diga de quanto para quanto e em quanto tempo.' });
+  if (dcFilled(d.veredito) && !dcFilled(d.criterio))
+    out.push({ title: 'Decisão sem critério', body: 'Registre qual número sustenta a decisão. Isso separa "entreguei" de "funcionou".' });
+  if (dcFilled(d.norte) && !dcFilled(d.saude))
+    out.push({ title: 'Falta a métrica de Saúde', body: 'Defina o que não pode piorar enquanto o Norte sobe. Ex.: leads inválidos, tempo de resposta.' });
+  return out;
+};
+const dcSvg = (size, kids, extra) => React.createElement('svg', { width: size, height: size, viewBox: '0 0 24 24', fill: 'none', 'aria-hidden': 'true', style: { flex: 'none', display: 'block' }, ...(extra || {}) }, kids);
+const DC_LOGO = dcSvg(22, [
+  React.createElement('circle', { key: 'o', cx: 12, cy: 12, r: 8, stroke: '#FFFFFF', strokeWidth: 2.5 }),
+  React.createElement('circle', { key: 'd', cx: 12, cy: 12, r: 3, fill: '#F56738' }),
+]);
+const DC_PLUS = dcSvg(16, [React.createElement('path', { key: 'p', d: 'M5 12h14M12 5v14', stroke: 'currentColor', strokeWidth: 2.2, strokeLinecap: 'round' })]);
+const DC_CHEVRON = dcSvg(14, [React.createElement('path', { key: 'c', d: 'm9 18 6-6-6-6', stroke: 'currentColor', strokeWidth: 2.2, strokeLinecap: 'round', strokeLinejoin: 'round' })]);
+const DC_BULB = dcSvg(14, ICONS.bulb.map((d, i) => React.createElement('path', { key: i, d, stroke: '#D94616', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' })));
+const dcCheck = on => dcSvg(12, [React.createElement('path', { key: 'k', d: 'M20 6 9 17l-5-5', stroke: on ? '#F56738' : 'transparent', strokeWidth: 3, strokeLinecap: 'round', strokeLinejoin: 'round' })]);
+
 function seed() {
   const n = Date.now();
   const ago = d => n - d * DAY - 2 * 3600000;
@@ -1005,7 +1340,21 @@ function seed() {
       tasks: [T('Go-live', -12, true), T('Treinamento do suporte', -11, true)], blocks: [B('text', 'Entregue. Adoção de 64% no primeiro mês.')] },
   ];
 }
-const DEF = { warn: 3, crit: 7, accent: '#F56738', theme: 'light', roadmapEnabled: true, lightBg: '#F2F4F8', darkBg: '#06090D', liquidBg: '#050814', liquidLight: '#3B82F6', liquidPanel: '#0C1C40', alertBg: '#121619', alertInk: '#FFFFFF', alertMark: '#F56738' };
+const DEF = { warn: 3, crit: 7, accent: '#F56738', theme: 'light', roadmapEnabled: true, lightBg: '#F2F4F8', darkBg: '#06090D', liquidBg: '#050814', liquidLight: '#3B82F6', liquidPanel: '#0C1C40', alertBg: '#121619', alertInk: '#FFFFFF', alertMark: '#F56738', remindLayout: 'bar', remindPins: {} };
+const readRemindPins = raw => {
+  let v = raw;
+  if (typeof v === 'string') { try { v = JSON.parse(v); } catch (e) { v = {}; } }
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return {};
+  const out = {};
+  Object.keys(v).forEach(k => {
+    const p = v[k];
+    if (!p || typeof p !== 'object') return;
+    const x = Number(p.x), y = Number(p.y);
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+    out[k] = { x, y };
+  });
+  return out;
+};
 const parseColor = (value, fallback) => {
   const raw = String(value || '').trim();
   const hex8 = raw.match(/^#([0-9a-fA-F]{6})([0-9a-fA-F]{2})$/);
@@ -1109,18 +1458,49 @@ class Component extends DCLogic {
     let sbCfg = {}; try { sbCfg = JSON.parse(localStorage.getItem(SBKEY)) || {}; } catch (e) {}
     const folders = (saved && saved.folders && saved.folders.length) ? saved.folders : defaultFolders();
     const settings = { ...DEF, ...((saved && saved.settings) || {}) }; delete settings.offset;
+    settings.remindLayout = settings.remindLayout === 'postit' ? 'postit' : 'bar';
+    settings.remindPins = readRemindPins(settings.remindPins);
+    delete settings.mineZoom;
     const projects = assignFolders((saved && saved.projects) || seed(), folders);
-    const views = ['mine', 'projetos', 'roadmap', 'projeto'];
+    const views = ['mine', 'projetos', 'roadmap', 'projeto', 'discovery', 'settings'];
     let view = props.startView === 'Projetos' ? 'projetos' : 'mine';
     let activeId = null;
+    const discoveries = Array.isArray(saved && saved.discoveries) ? saved.discoveries.filter(x => x && x.id).map(readDiscovery) : [];
+    const dcActive = saved && discoveries.some(x => x.id === saved.dcActive) ? saved.dcActive : (discoveries[0] || {}).id || null;
     if (saved && views.includes(saved.view)) { view = saved.view; activeId = saved.activeId || null; }
     if (view === 'projeto' && !projects.some(p => p.id === activeId)) { view = 'projetos'; activeId = null; }
     if (view === 'roadmap' && settings.roadmapEnabled === false) { view = 'mine'; activeId = null; }
+    let myTasks = Array.isArray(saved && saved.myTasks) ? saved.myTasks.filter(t => t && t.id).map(readMine) : [];
+    const restoreDoneKey = 'pauta-mine-done-restore-20261203';
+    try {
+      if (!localStorage.getItem(restoreDoneKey)) {
+        const now = Date.now();
+        const day = 86400000;
+        const seedDone = [
+          { text: 'Criar roadmap 2026-27', ago: 3 },
+          { text: 'configurar site da senhora de idade', ago: 6 },
+          { text: 'analise da conversão do forms whats', ago: 6 },
+          { text: 'Ajustar o site da Kerigma – https://kerigmaimoveis.com.br', ago: 14 },
+          { text: 'Finalizar Dash de sites', ago: 20 },
+          { text: 'Criar site modelo com black Friday & Adicionar no #relacionamento_plataforma', ago: 25 },
+          { text: 'Finalizar a documentação Black', ago: 30 },
+        ];
+        const haveDone = new Set(myTasks.filter(t => t.done).map(t => String(t.text || '').trim().toLowerCase()).filter(Boolean));
+        seedDone.forEach((t, i) => {
+          const key = String(t.text || '').trim().toLowerCase();
+          if (!key || haveDone.has(key)) return;
+          haveDone.add(key);
+          myTasks.push({ id: 'restored-done-' + i, text: t.text, done: true, marked: false, remind: false, projectId: null, createdAt: now - t.ago * day });
+        });
+        localStorage.setItem(restoreDoneKey, '1');
+      }
+    } catch (e) {}
     this.state = {
       folders, projects, settings,
-      myTasks: Array.isArray(saved && saved.myTasks) ? saved.myTasks.filter(t => t && t.id).map(readMine) : [],
-      view, activeId, filter: 'all', search: '',
-      menu: null, headMenu: null, fmtTurn: false, fmtPaint: false, ai: null, aiPrompt: '', hover: null, focus: null, newTask: '', mineShowDone: false, minePick: null, remindOpen: false, colorOpen: false, colorDraft: null, suggesting: false, suggestMsg: '', improving: false, improveMsg: '', aiToast: '',
+      myTasks,
+      discoveries, dcActive, dcMode: 'guided', dcOpen: { active: true, done: true },
+      view, tasksView: view === 'discovery' ? 'mine' : view, activeId, filter: 'all', search: '',
+      menu: null, headMenu: null, fmtTurn: false, fmtPaint: false, ai: null, aiPrompt: '', hover: null, focus: null, newTask: '', mineShowDone: false, minePick: null, minePickQ: '', remindOpen: false, colorOpen: false, colorDraft: null, suggesting: false, suggestMsg: '', improving: false, improveMsg: '', aiToast: '',
       rmMode: 'quarter', rmAt: Date.now(), rmFold: {}, rmHover: null, rmDrag: null, rmDraft: null, rmRename: null, dateCursor: null, dateFor: null,
       renaming: null, sideHover: null, dragOver: null,
       auth: (() => { try { return JSON.parse(localStorage.getItem(AUTHKEY)); } catch (e) { return null; } })(), lgMode: 'in', lgCfg: false, showPass: false,
@@ -1475,6 +1855,9 @@ class Component extends DCLogic {
       liquid_light: s.settings.liquidLight || '#3B82F6',
       liquid_panel: s.settings.liquidPanel || '#0C1C40',
       my_tasks: s.myTasks || [],
+      discoveries: s.discoveries || [],
+      remind_layout: s.settings.remindLayout === 'postit' ? 'postit' : 'bar',
+      remind_pins: s.settings.remindPins && typeof s.settings.remindPins === 'object' ? s.settings.remindPins : {},
     } };
   }
   snapOf(rows) { const o = {}; ['folders', 'projects', 'tasks', 'blocks'].forEach(t => { o[t] = {}; rows[t].forEach(r => { o[t][r.id] = JSON.stringify(r); }); }); o.settings = JSON.stringify(rows.settings); return o; }
@@ -1543,6 +1926,8 @@ class Component extends DCLogic {
         alertBg: st.alert_bg || this.state.settings.alertBg || '#121619',
         alertInk: st.alert_ink || this.state.settings.alertInk || '#FFFFFF',
         alertMark: st.alert_mark || this.state.settings.alertMark || '#F56738',
+        remindLayout: st.remind_layout === 'postit' ? 'postit' : (st.remind_layout == null ? (this.state.settings.remindLayout || 'bar') : 'bar'),
+        remindPins: st.remind_pins != null ? readRemindPins(st.remind_pins) : (this.state.settings.remindPins || {}),
       } : this.state.settings;
       let myTasks = this.state.myTasks || [];
       if (st && st.my_tasks != null) {
@@ -1550,9 +1935,16 @@ class Component extends DCLogic {
         if (typeof raw === 'string') { try { raw = JSON.parse(raw); } catch (err) { raw = null; } }
         if (Array.isArray(raw)) myTasks = raw.filter(t => t && t.id).map(readMine);
       }
+      let discoveries = this.state.discoveries || [];
+      if (st && st.discoveries != null) {
+        let raw = st.discoveries;
+        if (typeof raw === 'string') { try { raw = JSON.parse(raw); } catch (err) { raw = null; } }
+        if (Array.isArray(raw) && (raw.length || !discoveries.length)) discoveries = raw.filter(x => x && x.id).map(readDiscovery);
+      }
+      const dcActive = discoveries.some(x => x.id === this.state.dcActive) ? this.state.dcActive : (discoveries[0] || {}).id || null;
       this.applyingRemote = true;
       projects.forEach(pr => pr.blocks.forEach(bl => this.forceSync.add(bl.id)));
-      this.setState({ folders, projects, settings, myTasks, sbStatus: 'ok', sbSyncedAt: Date.now(), sbMsg: '' });
+      this.setState({ folders, projects, settings, myTasks, discoveries, dcActive, sbStatus: 'ok', sbSyncedAt: Date.now(), sbMsg: '' });
       setTimeout(() => { this.snap = this.snapOf(this.toRows()); this.applyingRemote = false; }, 0);
     } catch (e) { this.applyingRemote = false; this.setState({ sbStatus: 'error', sbMsg: 'Erro ao carregar: ' + (e.message || e) + (/relation|does not exist|schema cache/i.test(e.message || '') ? ' — rode o schema.sql no Supabase.' : '') }); }
   }
@@ -1705,14 +2097,15 @@ class Component extends DCLogic {
   }
   persistLocal() {
     const s = this.state;
-    try { localStorage.setItem(KEY, JSON.stringify({ projects: s.projects, settings: s.settings, folders: s.folders, myTasks: s.myTasks || [], view: s.view, activeId: s.view === 'projeto' ? s.activeId : null })); } catch (e) {}
+    try { localStorage.setItem(KEY, JSON.stringify({ projects: s.projects, settings: s.settings, folders: s.folders, myTasks: s.myTasks || [], discoveries: s.discoveries || [], dcActive: s.dcActive || null, view: s.view, activeId: s.view === 'projeto' ? s.activeId : null })); } catch (e) {}
   }
   _didUpdate(pp, ps) {
     const s = this.state;
     if (s.view === 'projeto' && !s.projects.some(p => p.id === s.activeId)) { this.setState({ view: 'projetos', activeId: null }); return; }
-    if (ps.projects !== s.projects || ps.settings !== s.settings || ps.folders !== s.folders || ps.myTasks !== s.myTasks || ps.view !== s.view || ps.activeId !== s.activeId) {
+    const dataChanged = ps.projects !== s.projects || ps.settings !== s.settings || ps.folders !== s.folders || ps.myTasks !== s.myTasks || ps.discoveries !== s.discoveries;
+    if (dataChanged || ps.view !== s.view || ps.activeId !== s.activeId || ps.dcActive !== s.dcActive) {
       this.persistLocal();
-      if ((ps.projects !== s.projects || ps.settings !== s.settings || ps.folders !== s.folders || ps.myTasks !== s.myTasks) && s.sbUser && !this.applyingRemote) this.schedulePush();
+      if (dataChanged && s.sbUser && !this.applyingRemote) this.schedulePush();
     }
     if (ps.g.clientId !== s.g.clientId) { try { localStorage.setItem(GKEY, JSON.stringify({ clientId: s.g.clientId })); } catch (e) {} }
     if (ps.g.token !== s.g.token || ps.g.email !== s.g.email) { try { if (s.g.token) sessionStorage.setItem(GTOK, JSON.stringify({ token: s.g.token, exp: s.g.exp, email: s.g.email })); else sessionStorage.removeItem(GTOK); } catch (e) {} }
@@ -1964,6 +2357,49 @@ class Component extends DCLogic {
     const proj = (s.projects || []).reduce((n, p) => n + (p.tasks || []).filter(t => t.remind && !t.done).length, 0);
     return mine + proj;
   }
+  clearRemindPin(id) {
+    this.setState(st => {
+      const pins = { ...(st.settings.remindPins || {}) };
+      if (!pins[id]) return null;
+      delete pins[id];
+      return { settings: { ...st.settings, remindPins: pins } };
+    });
+  }
+  startRemindDrag(id, e) {
+    if (e.button != null && e.button !== 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const pins = (this.state.settings && this.state.settings.remindPins) || {};
+    const cur = pins[id] || { x: 40, y: 80 };
+    const sx = e.clientX, sy = e.clientY, ox = cur.x, oy = cur.y;
+    const w = 200, h = 140;
+    const move = ev => {
+      const x = Math.max(8, Math.min(window.innerWidth - w - 8, ox + (ev.clientX - sx)));
+      const y = Math.max(8, Math.min(window.innerHeight - h - 8, oy + (ev.clientY - sy)));
+      this.setState(st => ({ settings: { ...st.settings, remindPins: { ...(st.settings.remindPins || {}), [id]: { x, y } } } }));
+    };
+    const up = () => {
+      document.removeEventListener('mousemove', move);
+      document.removeEventListener('mouseup', up);
+      document.removeEventListener('pointermove', move);
+      document.removeEventListener('pointerup', up);
+    };
+    document.addEventListener('mousemove', move);
+    document.addEventListener('mouseup', up);
+    document.addEventListener('pointermove', move);
+    document.addEventListener('pointerup', up);
+  }
+  dcNew() {
+    const t = Date.now();
+    const x = { id: uid(), name: '', step: 0, data: dcEmptyData(), createdAt: t, updatedAt: t };
+    this.setState(s => ({ discoveries: [x, ...(s.discoveries || [])], dcActive: x.id, dcMode: 'guided', view: 'discovery' }));
+  }
+  dcUpd(id, fn) {
+    const t = Date.now();
+    this.setState(s => ({ discoveries: (s.discoveries || []).map(x => x.id === id ? { ...fn(x), updatedAt: t } : x) }));
+  }
+  dcSetField(id, key, value) { this.dcUpd(id, x => ({ ...x, data: { ...x.data, [key]: value } })); }
+  dcGoStep(id, step) { this.dcUpd(id, x => ({ ...x, step: Math.max(0, Math.min(4, step)) })); }
   openProject(id) { this.setState({ view: 'projeto', activeId: id, menu: null, ai: null, newTask: '' }); const m = document.querySelector('main'); if (m) m.scrollTop = 0; }
   newProject(folderId) {
     const fid = folderId || this.ensureFolder('active', 'Em andamento');
@@ -2240,6 +2676,112 @@ class Component extends DCLogic {
     };
   }
 
+  discoveryView(s) {
+    const list = s.discoveries || [];
+    const cur = list.find(x => x.id === s.dcActive) || null;
+    const open = s.dcOpen || { active: true, done: true };
+    const item = x => {
+      const done = dcDone(x); const on = cur && x.id === cur.id;
+      return {
+        name: x.name.trim() ? x.name : 'Sem nome',
+        stage: done ? 'Decidido: ' + x.data.veredito : DC_STEPS[x.step].title,
+        current: on ? 'page' : null,
+        onClick: () => this.setState({ dcActive: x.id, view: 'discovery' }),
+        style: { display: 'flex', flexDirection: 'column', gap: 4, width: '100%', textAlign: 'left', border: 'none', borderRadius: 10, padding: '10px 12px', background: on ? 'var(--c-FFFFFF,#fff)' : 'transparent', boxShadow: on ? '0 1px 2px rgba(25,31,35,0.06), 0 0 0 1px var(--c-E1E9EF,#E1E9EF)' : 'none', color: 'var(--c-121619,#121619)', font: 'inherit', cursor: 'pointer' },
+        dotStyle: { width: 6, height: 6, borderRadius: 2, background: done ? '#20A483' : '#F56738', flex: 'none' },
+      };
+    };
+    const activeItems = list.filter(x => !dcDone(x)).map(item);
+    const doneItems = list.filter(dcDone).map(item);
+    const chevron = on => ({ display: 'flex', transform: on ? 'rotate(90deg)' : 'none', transition: 'transform 200ms ease-out' });
+    const base = {
+      logo: DC_LOGO, plus: DC_PLUS, chevron: DC_CHEVRON, bulb: DC_BULB,
+      onNew: () => this.dcNew(),
+      activeOpen: !!open.active, doneOpen: !!open.done,
+      activeChev: chevron(open.active), doneChev: chevron(open.done),
+      onToggleActive: () => this.setState(st => ({ dcOpen: { ...(st.dcOpen || open), active: !(st.dcOpen || open).active } })),
+      onToggleDone: () => this.setState(st => ({ dcOpen: { ...(st.dcOpen || open), done: !(st.dcOpen || open).done } })),
+      activeCount: String(activeItems.length), doneCount: String(doneItems.length),
+      activeItems, doneItems,
+      activeEmpty: open.active && !activeItems.length, doneEmpty: open.done && !doneItems.length,
+      activeShow: open.active && activeItems.length > 0, doneShow: open.done && doneItems.length > 0,
+      has: !!cur, none: !cur,
+    };
+    if (!cur) return base;
+    const d = cur.data; const id = cur.id; const guided = s.dcMode !== 'doc';
+    const step = DC_STEPS[cur.step];
+    const steps = DC_STEPS.map((st, i) => {
+      const isCur = i === cur.step; const complete = dcStepComplete(st, d);
+      const started = st.fields.some(f => dcFilled(d[f.key]));
+      return {
+        title: st.title, current: isCur ? 'step' : null,
+        status: complete ? 'Completa' : (isCur || started) ? 'Em andamento' : 'Pendente',
+        mark: !isCur && complete ? '✓' : String(i + 1),
+        onClick: () => this.dcGoStep(id, i),
+        style: { flex: '1 1 150px', display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', borderRadius: 12, background: '#FFFFFF', border: isCur ? '2px solid #121619' : '1px solid #E1E9EF', font: 'inherit', color: '#121619', textAlign: 'left', cursor: 'pointer', minWidth: 0 },
+        circleStyle: { width: 26, height: 26, borderRadius: 999, display: 'grid', placeItems: 'center', flex: 'none', fontSize: 12, fontWeight: 700, background: isCur ? '#121619' : complete ? '#F56738' : '#F2F4F8', color: isCur ? '#FFFFFF' : '#121619' },
+      };
+    });
+    const chipStyle = on => ({ height: 36, padding: '0 14px', borderRadius: 999, fontSize: 13, fontWeight: 500, fontFamily: 'inherit', cursor: 'pointer', background: on ? '#121619' : '#FFFFFF', color: on ? '#FFFFFF' : '#343A3F', border: '1px solid ' + (on ? '#121619' : '#C1C7CD') });
+    const fields = step.fields.map(f => {
+      const v = d[f.key];
+      return {
+        id: 'dc-field-' + f.key, labelId: 'dc-label-' + f.key, label: f.label, help: f.help, essential: !!f.essential, ph: f.ph || '',
+        isText: f.type === 'text', isArea: f.type === 'multi', isChips: f.type === 'chips',
+        value: Array.isArray(v) ? '' : (v || ''),
+        onChange: e => this.dcSetField(id, f.key, e.target.value),
+        chips: (f.options || []).map(o => {
+          const on = f.multiple ? (v || []).includes(o) : v === o;
+            return { label: o, pressed: on, style: chipStyle(on),
+            onClick: () => this.dcUpd(id, x => {
+              const cv = x.data[f.key];
+              const next = f.multiple ? ((cv || []).includes(o) ? cv.filter(y => y !== o) : [...(cv || []), o]) : (cv === o ? '' : o);
+              return { ...x, data: { ...x.data, [f.key]: next } };
+            }) };
+        }),
+      };
+    });
+    const last = cur.step === 4;
+    const r = dcReadiness(d);
+    const alerts = dcAlerts(d);
+    const toggle = on => ({ height: 40, padding: '0 16px', borderRadius: 10, border: '1px solid #C1C7CD', fontSize: 13, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer', background: on ? '#121619' : '#FFFFFF', color: on ? '#FFFFFF' : '#343A3F' });
+    return {
+      ...base,
+      name: cur.name, onName: e => this.dcUpd(id, x => ({ ...x, name: e.target.value })),
+      guided, doc: !guided,
+      guidedPressed: guided, docPressed: !guided,
+      guidedStyle: toggle(guided), docStyle: toggle(!guided),
+      onGuided: () => this.setState({ dcMode: 'guided' }), onDoc: () => this.setState({ dcMode: 'doc' }),
+      steps,
+      stepLabel: 'Etapa ' + (cur.step + 1) + ' de 5 · ' + step.title, why: step.why,
+      fields,
+      backDisabled: cur.step === 0,
+      backStyle: { height: 44, padding: '0 18px', borderRadius: 12, border: '1px solid #C1C7CD', background: '#FFFFFF', color: '#343A3F', fontSize: 14, fontWeight: 600, fontFamily: 'inherit', cursor: cur.step === 0 ? 'default' : 'pointer', opacity: cur.step === 0 ? 0.4 : 1 },
+      onBack: () => { if (cur.step > 0) this.dcGoStep(id, cur.step - 1); },
+      nextLabel: last ? 'Gerar documento' : 'Avançar',
+      onNext: () => { if (last) this.setState({ dcMode: 'doc' }); else this.dcGoStep(id, cur.step + 1); },
+      docName: cur.name.trim() ? cur.name : 'Sem nome',
+      sections: DC_STEPS.map((st, i) => ({
+        title: (i + 1) + '. ' + st.title,
+        rows: st.fields.map(f => {
+          const v = d[f.key]; const filled = dcFilled(v);
+          return { label: f.label, value: filled ? (Array.isArray(v) ? v.join(', ') : v) : 'Não preenchido',
+            style: { flex: '1 1 260px', fontSize: 14, lineHeight: 1.45, whiteSpace: 'pre-wrap', color: filled ? '#121619' : '#878D96', minWidth: 0, overflowWrap: 'anywhere' } };
+        }),
+      })),
+      level: r.level, levelStyle: { fontSize: 28, fontWeight: 700, color: r.color, lineHeight: 1.1 },
+      levelCount: r.ok + ' de ' + DC_ESSENTIALS.length + ' essenciais',
+      barStyle: { display: 'block', height: '100%', width: Math.round(r.ok / DC_ESSENTIALS.length * 100) + '%', background: r.color, borderRadius: 999 },
+      reason: r.reason,
+      alerts, hasAlerts: alerts.length > 0, noAlerts: !alerts.length,
+      checklist: DC_ESSENTIALS.map(f => {
+        const on = dcFilled(d[f.key]);
+        return { label: f.short, check: dcCheck(on),
+          boxStyle: { width: 18, height: 18, borderRadius: 6, background: on ? '#121619' : '#F2F4F8', display: 'grid', placeItems: 'center', flex: 'none' },
+          textStyle: { fontSize: 13, color: on ? '#121619' : '#5A6A75' } };
+      }),
+    };
+  }
   rmRange(mode, at) {
     const d = new Date(at);
     if (mode === 'year') {
@@ -2741,7 +3283,20 @@ class Component extends DCLogic {
       sbLoggedIn: !!s.sbUser, sbLoggedOut: !s.sbUser,
       sbUserLine: 'Conectado como ' + (s.sbUser || '') + (s.sbSyncedAt ? ' · sincronizado às ' + pad(new Date(s.sbSyncedAt).getHours()) + ':' + pad(new Date(s.sbSyncedAt).getMinutes()) : ''),
       sbHasMsg: !!s.sbMsg, sbMsg: s.sbMsg, sbMsgStyle: { fontSize: 13, lineHeight: '20px', color: s.sbStatus === 'error' ? 'var(--c-CE4242,#CE4242)' : 'var(--c-5A6A75,#5A6A75)' },
-      isToday: false, isMine: s.view === 'mine' || s.view === 'hoje', isProjects: s.view === 'projetos', isProject: s.view === 'projeto', isRoadmap: s.view === 'roadmap' && st.roadmapEnabled !== false,
+      isToday: false, isMine: s.view === 'mine' || s.view === 'hoje', isProjects: s.view === 'projetos', isProject: s.view === 'projeto', isRoadmap: s.view === 'roadmap' && st.roadmapEnabled !== false, isDiscovery: s.view === 'discovery', isSettings: s.view === 'settings', isTasksShell: s.view !== 'discovery',
+      shellSubtitle: s.view === 'discovery' ? 'Discovery' : 'Seu dia, seus projetos',
+      shellTasksPressed: s.view !== 'discovery', shellDiscoveryPressed: s.view === 'discovery',
+      shellTasksStyle: { height: 34, borderRadius: 10, border: 'none', cursor: 'pointer', fontFamily: 'inherit', fontSize: 13, fontWeight: 600, background: s.view !== 'discovery' ? 'var(--c-FFFFFF,#fff)' : 'transparent', color: s.view !== 'discovery' ? 'var(--c-121619,#121619)' : 'var(--c-5A6A75,#5A6A75)', boxShadow: s.view !== 'discovery' ? '0 1px 2px rgba(25,31,35,0.08)' : 'none' },
+      shellDiscoveryStyle: { height: 34, borderRadius: 10, border: 'none', cursor: 'pointer', fontFamily: 'inherit', fontSize: 13, fontWeight: 600, background: s.view === 'discovery' ? 'var(--c-FFFFFF,#fff)' : 'transparent', color: s.view === 'discovery' ? 'var(--c-121619,#121619)' : 'var(--c-5A6A75,#5A6A75)', boxShadow: s.view === 'discovery' ? '0 1px 2px rgba(25,31,35,0.08)' : 'none' },
+      onShellTasks: () => this.setState(stt => {
+        if (stt.view !== 'discovery') return null;
+        const next = stt.tasksView && stt.tasksView !== 'discovery' ? stt.tasksView : 'mine';
+        return { view: next, activeId: next === 'projeto' ? stt.activeId : null, menu: null };
+      }),
+      onShellDiscovery: () => this.setState(stt => {
+        if (stt.view === 'discovery') return null;
+        return { tasksView: stt.view, view: 'discovery', activeId: null, menu: null };
+      }),
       todayLabel: DIAS[d.getDay()] + ', ' + fmtD(now), greeting: greet,
       todaySummary: (nAtt ? plural(nAtt, 'projeto precisa', 'projetos precisam') + ' de atenção' : 'Todos os projetos em dia') + ' · ' + (nDueToday ? plural(nDueToday, 'tarefa para hoje', 'tarefas para hoje') : 'nenhuma tarefa pendente para hoje'),
       ...(() => {
@@ -2903,10 +3458,19 @@ class Component extends DCLogic {
           onDown: e => { e.preventDefault(); e.stopPropagation(); this.turnFmt(t.id); } };
       }),
       themeDark: (st.theme || 'light') === 'dark-glass',
-      colorOpen: !!s.colorOpen,
-      sideZ: s.colorOpen ? 40 : 2,
-      onColors: () => this.setState({ colorOpen: !s.colorOpen }),
-      onColorsClose: () => this.setState({ colorOpen: false }),
+      colorOpen: false,
+      sideZ: 2,
+      onColors: () => this.setState(stt => ({
+        tasksView: stt.view !== 'discovery' && stt.view !== 'settings' ? stt.view : (stt.tasksView || 'mine'),
+        view: 'settings', activeId: null, menu: null, colorOpen: false,
+      })),
+      onColorsClose: () => {},
+      remindLayoutBar: st.remindLayout !== 'postit',
+      remindLayoutPostit: st.remindLayout === 'postit',
+      remindLayoutBarStyle: { display: 'flex', flexDirection: 'column', gap: 8, padding: 14, borderRadius: 14, border: st.remindLayout !== 'postit' ? '2px solid #121619' : '1px solid var(--c-E1E9EF,#E1E9EF)', background: 'var(--c-FFFFFF,#fff)', cursor: 'pointer', font: 'inherit', color: 'var(--c-121619,#121619)', textAlign: 'left' },
+      remindLayoutPostitStyle: { display: 'flex', flexDirection: 'column', gap: 8, padding: 14, borderRadius: 14, border: st.remindLayout === 'postit' ? '2px solid #121619' : '1px solid var(--c-E1E9EF,#E1E9EF)', background: 'var(--c-FFFFFF,#fff)', cursor: 'pointer', font: 'inherit', color: 'var(--c-121619,#121619)', textAlign: 'left' },
+      onRemindLayoutBar: () => this.setS({ remindLayout: 'bar' }),
+      onRemindLayoutPostit: () => this.setS({ remindLayout: 'postit' }),
       colorModes: [
         { id: 'light', label: 'Claro' },
         { id: 'dark-glass', label: 'Escuro' },
@@ -3055,7 +3619,25 @@ class Component extends DCLogic {
             rowStyle: { display: 'flex', alignItems: 'flex-start', gap: 10, padding: '4px 8px', borderRadius: 12, margin: '0 -8px', minWidth: 0, ...(two ? { gridColumn: i % 2 === 0 ? 1 : 3, gridRow: Math.floor(i / 2) + 1 } : {}) },
             onToggle: () => toggleTask(p.id, t.id),
             onText: e => { this._histKey = 'task:' + t.id; this.upd(p.id, q => ({ ...q, tasks: q.tasks.map(x => x.id === t.id ? { ...x, text: e.target.value } : x) })); },
-            onKey: e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); return; } if (e.key === 'Backspace' && !t.text) { e.preventDefault(); this.upd(p.id, q => ({ ...q, tasks: q.tasks.filter(x => x.id !== t.id) })); } },
+            onKey: e => {
+              if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); return; }
+              if (e.key !== 'Backspace') return;
+              if (this._taskBackspaceLock) { e.preventDefault(); return; }
+              if ((e.target.value || '').length) return;
+              e.preventDefault();
+              if (e.repeat) return;
+              this._taskBackspaceLock = true;
+              const unlock = ev => {
+                if (ev.key !== 'Backspace') return;
+                this._taskBackspaceLock = false;
+                window.removeEventListener('keyup', unlock, true);
+              };
+              window.addEventListener('keyup', unlock, true);
+              this.upd(p.id, q => ({ ...q, tasks: q.tasks.filter(x => x.id !== t.id) }));
+              requestAnimationFrame(() => {
+                if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+              });
+            },
             dueLabel: t.due ? t.due.split('-').reverse().join('/') : 'dd/mm/aaaa',
             dueOpen: s.headMenu === 'task' && s.dateFor === t.id,
             onOpenDue: () => this.openDate('task', t.due, t.id),
@@ -3119,6 +3701,7 @@ class Component extends DCLogic {
       if (s.view === 'projeto') vals.isProject = false;
     }
     vals.rm = this.roadmapView(s);
+    vals.dc = this.discoveryView(s);
     const mineList = s.myTasks || [];
     const chipPalette = ['#4B94C5', '#F56738', '#20A483', '#BD7B00', '#7B61B8', '#CE4242'];
     const chipOf = id => { let n = 0; String(id || '').split('').forEach(ch => { n += ch.charCodeAt(0); }); return chipPalette[n % chipPalette.length]; };
@@ -3136,46 +3719,118 @@ class Component extends DCLogic {
     const mineRow = t => {
       const proj = t.projectId ? s.projects.find(p => p.id === t.projectId) : null;
       const color = proj ? chipOf(proj.id) : '';
+      const marked = !!t.marked || !!t.done;
+      const finishMine = (asDone) => {
+        const text = (t.text || '').trim();
+        if (!text) return;
+        this._histKey = '';
+        this._mineKey = '';
+        this.noteMine();
+        if (asDone && proj) {
+          this.noteHist(proj.id, '');
+          const at = this.now();
+          this.setState(st => ({
+            projects: st.projects.map(p => {
+              if (p.id !== proj.id) return p;
+              const tasks = p.tasks || [];
+              const same = tasks.find(x => (x.text || '').trim() === text);
+              const nextTasks = same
+                ? tasks.map(x => x.id === same.id ? { ...x, done: true, remind: !!t.remind || !!x.remind } : x)
+                : [...tasks, { id: uid(), text, due: '', done: true, remind: !!t.remind }];
+              return { ...p, updatedAt: at, tasks: nextTasks };
+            }),
+            myTasks: (st.myTasks || []).filter(x => x.id !== t.id),
+            minePick: st.minePick === t.id ? null : st.minePick,
+          }));
+          return;
+        }
+        if (asDone) {
+          this.setState(st => ({
+            myTasks: (st.myTasks || []).map(x => x.id === t.id ? { ...x, done: true, marked: false } : x),
+            minePick: st.minePick === t.id ? null : st.minePick,
+          }));
+          return;
+        }
+        if (!proj) return;
+        this.noteHist(proj.id, '');
+        const at = this.now();
+        this.setState(st => ({
+          projects: st.projects.map(p => p.id !== proj.id ? p : { ...p, updatedAt: at, tasks: (p.tasks || []).some(x => (x.text || '').trim() === text) ? p.tasks : [...(p.tasks || []), { id: uid(), text, due: '', done: false, remind: !!t.remind }] }),
+          myTasks: (st.myTasks || []).filter(x => x.id !== t.id),
+          minePick: st.minePick === t.id ? null : st.minePick,
+        }));
+      };
+      const pickQ = String(s.minePickQ || '').trim().toLowerCase();
+      const choiceBase = { minHeight: 28, border: 'none', borderRadius: 6, background: 'transparent', font: 'inherit', fontSize: 12, fontWeight: 600, textAlign: 'left', padding: '5px 7px', cursor: 'pointer', color: 'var(--c-121619,#121619)', display: 'flex', alignItems: 'center', gap: 7, width: '100%' };
+      const choices = named
+        .filter(p => !pickQ || (p.name || '').toLowerCase().includes(pickQ))
+        .map(p => {
+          const on = !!proj && proj.id === p.id;
+          return {
+            label: p.name,
+            dot: { width: 6, height: 6, borderRadius: '50%', background: chipOf(p.id), flex: 'none' },
+            style: { ...choiceBase, background: on ? 'var(--c-F2F4F8,#F2F4F8)' : 'transparent', boxShadow: on ? 'inset 0 0 0 1px var(--c-E1E9EF,#E1E9EF)' : 'none' },
+            onClick: () => { this.patchMine(list => list.map(x => x.id === t.id ? { ...x, projectId: p.id } : x)); this.setState({ minePick: null, minePickQ: '' }); },
+          };
+        });
       return {
         id: t.id, text: t.text,
-        rowStyle: { display: 'grid', gridTemplateColumns: '22px minmax(0,1fr) auto auto auto auto', alignItems: 'center', columnGap: 18, padding: '12px 10px', borderRadius: 14, position: 'relative', zIndex: s.minePick === t.id ? 40 : 0 },
+        rowStyle: { display: 'grid', gridTemplateColumns: '20px minmax(0,1fr) auto auto auto auto', alignItems: 'center', columnGap: 8, padding: '6px 4px', borderRadius: 10, position: 'relative', zIndex: s.minePick === t.id ? 40 : 0 },
         ...remindUi(!!t.remind, t.text, 0), showRemind: !t.done,
         onRemind: () => this.patchMine(list => list.map(x => x.id === t.id ? { ...x, remind: !x.remind } : x)),
-        boxStyle: { width: 20, height: 20, borderRadius: 6, border: t.done ? 'none' : '1.5px solid var(--c-C1C7CD,#C1C7CD)', background: t.done ? 'var(--accent,#F56738)' : 'var(--c-FFFFFF,#fff)', color: '#fff', display: 'grid', placeItems: 'center', cursor: 'pointer', padding: 0 },
-        checkIcon: t.done ? IC14.check : null,
-        onToggle: () => this.patchMine(list => list.map(x => x.id === t.id ? { ...x, done: !x.done } : x)),
+        boxStyle: { width: 18, height: 18, borderRadius: 5, border: marked ? 'none' : '1.5px solid var(--c-C1C7CD,#C1C7CD)', background: marked ? 'var(--accent,#F56738)' : 'var(--c-FFFFFF,#fff)', color: '#fff', display: 'grid', placeItems: 'center', cursor: 'pointer', padding: 0 },
+        checkIcon: marked ? IC14.check : null,
+        onToggle: () => this.patchMine(list => list.map(x => {
+          if (x.id !== t.id) return x;
+          if (x.done) return { ...x, done: false, marked: false };
+          return { ...x, marked: !x.marked, done: false };
+        })),
         onText: e => { this._mineKey = 'mine:' + t.id; this.patchMine(list => list.map(x => x.id === t.id ? { ...x, text: e.target.value } : x)); },
-        onKey: e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); return; } if (e.key === 'Backspace' && !t.text) { e.preventDefault(); this.patchMine(list => list.filter(x => x.id !== t.id)); } },
+        onKey: e => {
+          if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); return; }
+          if (e.key !== 'Backspace') return;
+          if (this._mineBackspaceLock) { e.preventDefault(); return; }
+          if ((e.target.value || '').length) return;
+          e.preventDefault();
+          if (e.repeat) return;
+          this._mineBackspaceLock = true;
+          const unlock = ev => {
+            if (ev.key !== 'Backspace') return;
+            this._mineBackspaceLock = false;
+            window.removeEventListener('keyup', unlock, true);
+          };
+          window.addEventListener('keyup', unlock, true);
+          this.patchMine(list => list.filter(x => x.id !== t.id));
+          requestAnimationFrame(() => {
+            const draft = document.querySelector('textarea[data-mine-draft]');
+            if (draft) { draft.focus(); return; }
+            if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+          });
+        },
         onDelete: () => this.patchMine(list => list.filter(x => x.id !== t.id)),
-        inputStyle: { minWidth: 0, width: '100%', boxSizing: 'border-box', border: 'none', outline: 'none', resize: 'none', overflow: 'hidden', background: 'transparent', font: 'inherit', fontSize: 15, lineHeight: '22px', minHeight: 28, padding: '3px 0', margin: 0, whiteSpace: 'pre-wrap', wordBreak: 'break-word', color: t.done ? 'var(--c-A2A9B0,#A2A9B0)' : 'var(--c-121619,#121619)', textDecoration: t.done ? 'line-through' : 'none' },
+        confirmStyle: { width: 24, height: 24, borderRadius: 6, border: 'none', background: t.marked ? 'var(--c-E3F7F1,#E3F7F1)' : 'transparent', color: t.marked ? 'var(--c-0B4D3D,#0B4D3D)' : 'var(--c-C1C7CD,#C1C7CD)', display: 'grid', placeItems: 'center', cursor: 'pointer', padding: 0 },
+        onConfirm: () => finishMine(true),
+        inputStyle: { minWidth: 0, width: '100%', boxSizing: 'border-box', border: 'none', outline: 'none', resize: 'none', overflow: 'hidden', background: 'transparent', font: 'inherit', fontSize: 14, lineHeight: '20px', minHeight: 24, padding: '2px 0', margin: 0, whiteSpace: 'pre-wrap', wordBreak: 'break-word', color: marked ? 'var(--c-A2A9B0,#A2A9B0)' : 'var(--c-121619,#121619)', textDecoration: marked ? 'line-through' : 'none' },
         timeLabel: proj ? '' : ago(t.createdAt),
-        timeStyle: proj ? { display: 'none' } : { fontSize: 13, color: 'var(--c-A2A9B0,#A2A9B0)', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' },
+        timeStyle: proj ? { display: 'none' } : { fontSize: 12, color: 'var(--c-A2A9B0,#A2A9B0)', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' },
         hasProject: !!proj, noProject: !proj,
         projectLabel: proj ? proj.name : 'Projeto',
-        projectDot: { width: 7, height: 7, borderRadius: '50%', background: color, flex: 'none' },
+        projectDot: { width: 6, height: 6, borderRadius: '50%', background: color, flex: 'none' },
         projectStyle: proj
-          ? { height: 28, maxWidth: 180, padding: '0 10px', borderRadius: 999, border: 'none', background: 'var(--c-F7F9FB,#F7F9FB)', color: 'var(--c-343A3F,#343A3F)', font: 'inherit', fontSize: 12, fontWeight: 600, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6, overflow: 'hidden' }
-          : { height: 28, padding: '0 10px', borderRadius: 8, border: '1px solid var(--c-E1E9EF,#E1E9EF)', background: 'var(--c-FFFFFF,#fff)', color: 'var(--c-697077,#697077)', font: 'inherit', fontSize: 12, fontWeight: 600, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 },
-        canSend: !!proj && !!(t.text || '').trim(),
-        sendStyle: { width: 26, height: 26, borderRadius: 999, border: '1px solid var(--c-E1E9EF,#E1E9EF)', background: 'var(--c-FFFFFF,#fff)', color: 'var(--c-343A3F,#343A3F)', display: 'grid', placeItems: 'center', cursor: 'pointer', padding: 0, flex: 'none' },
-        onSend: () => {
-          const text = (t.text || '').trim();
-          if (!text || !proj) return;
-          this._histKey = '';
-          this._mineKey = '';
-          this.noteHist(proj.id, '');
-          this.noteMine();
-          const at = this.now();
-          this.setState(s => ({
-            projects: s.projects.map(p => p.id !== proj.id ? p : { ...p, updatedAt: at, tasks: (p.tasks || []).some(x => (x.text || '').trim() === text) ? p.tasks : [...(p.tasks || []), { id: uid(), text, due: '', done: false, remind: !!t.remind }] }),
-            myTasks: (s.myTasks || []).filter(x => x.id !== t.id),
-            minePick: s.minePick === t.id ? null : s.minePick,
-          }));
+          ? { height: 24, maxWidth: 150, padding: '0 8px', borderRadius: 999, border: 'none', background: 'var(--c-F7F9FB,#F7F9FB)', color: 'var(--c-343A3F,#343A3F)', font: 'inherit', fontSize: 11, fontWeight: 600, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 5, overflow: 'hidden' }
+          : { height: 24, padding: '0 8px', borderRadius: 7, border: '1px solid var(--c-E1E9EF,#E1E9EF)', background: 'var(--c-FFFFFF,#fff)', color: 'var(--c-697077,#697077)', font: 'inherit', fontSize: 11, fontWeight: 600, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 5 },
+        canSend: !!proj && !!(t.text || '').trim() && !t.done,
+        sendStyle: { width: 22, height: 22, borderRadius: 999, border: '1px solid var(--c-E1E9EF,#E1E9EF)', background: 'var(--c-FFFFFF,#fff)', color: 'var(--c-343A3F,#343A3F)', display: 'grid', placeItems: 'center', cursor: 'pointer', padding: 0, flex: 'none' },
+        onSend: () => finishMine(false),
+        onPick: () => {
+          const open = s.minePick !== t.id;
+          this.setState({ minePick: open ? t.id : null, minePickQ: '' });
+          if (open) this.focusSoon('input[placeholder="Buscar projeto"]', 'end');
         },
-        onPick: () => this.setState({ minePick: s.minePick === t.id ? null : t.id }),
         pickOpen: s.minePick === t.id,
-        onClearProject: () => { this.patchMine(list => list.map(x => x.id === t.id ? { ...x, projectId: null } : x)); this.setState({ minePick: null }); },
-        choices: named.map(p => ({ label: p.name, dot: { width: 7, height: 7, borderRadius: '50%', background: chipOf(p.id), flex: 'none' }, onClick: () => { this.patchMine(list => list.map(x => x.id === t.id ? { ...x, projectId: p.id } : x)); this.setState({ minePick: null }); } })),
+        clearProjectStyle: { ...choiceBase, color: 'var(--c-5A6A75,#5A6A75)', fontWeight: 500 },
+        onClearProject: () => { this.patchMine(list => list.map(x => x.id === t.id ? { ...x, projectId: null } : x)); this.setState({ minePick: null, minePickQ: '' }); },
+        choices, choicesEmpty: !choices.length,
       };
     };
     const byNew = (a, b) => (b.createdAt || 0) - (a.createdAt || 0);
@@ -3189,7 +3844,9 @@ class Component extends DCLogic {
     vals.mineShowOpen = !showDone;
     vals.mineShowDone = showDone;
     vals.minePickOn = !!s.minePick;
-    vals.onMinePickClose = () => this.setState({ minePick: null });
+    vals.minePickQ = s.minePickQ || '';
+    vals.onMinePickQ = e => this.setState({ minePickQ: e.target.value });
+    vals.onMinePickClose = () => this.setState({ minePick: null, minePickQ: '' });
     vals.mineEmpty = !showDone && mineOpen.length === 0;
     vals.mineHasDone = mineDoneN > 0 || showDone;
     vals.mineDoneCount = String(mineDoneN);
@@ -3207,39 +3864,76 @@ class Component extends DCLogic {
     vals.onMineKey = e => { if (e.key !== 'Enter' || e.shiftKey) return; e.preventDefault(); this.commitMine(); };
     vals.onMineAdd = () => this.commitMine();
     vals.mineAddStyle = { height: 36, padding: '0 12px 0 14px', borderRadius: 10, border: 'none', background: (s.newTask || '').trim() ? '#121619' : 'var(--c-C1C7CD,#C1C7CD)', color: '#fff', font: 'inherit', fontSize: 13, fontWeight: 700, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', flex: 'none' };
-    vals.onMineClearDone = () => { this.noteMine(); this.setState(s => ({ myTasks: (s.myTasks || []).filter(t => !t.done), mineShowDone: false })); };
     vals.mineGroups = [
-      { label: 'Para organizar', count: String(mineLoose.length), hint: 'sem projeto ainda', hasHint: true, canClear: false, items: mineLoose.map(mineRow) },
-      { label: 'Em foco', count: String(mineFocus.length), hint: '', hasHint: false, canClear: false, items: mineFocus.map(mineRow) },
-      { label: 'Concluídas', count: String(mineDoneN), hint: '', hasHint: false, canClear: true, items: mineDoneItems.map(mineRow) },
+      { label: 'Para organizar', count: String(mineLoose.length), hint: 'sem projeto ainda', hasHint: true, items: mineLoose.map(mineRow) },
+      { label: 'Em foco', count: String(mineFocus.length), hint: '', hasHint: false, items: mineFocus.map(mineRow) },
+      { label: 'Concluídas', count: String(mineDoneN), hint: '', hasHint: false, items: mineDoneItems.map(mineRow) },
     ].filter(g => showDone ? g.label === 'Concluídas' : g.label !== 'Concluídas' && g.items.length);
     const reminders = [];
     const remindBox = { width: 20, height: 20, borderRadius: 6, border: '1.5px solid #C1C7CD', background: '#fff', color: '#fff', display: 'grid', placeItems: 'center', cursor: 'pointer', padding: 0, flex: 'none' };
     const keepOpen = (next) => this.activeReminders(next) > 0;
+    const finishMineRemind = (taskId, patch) => {
+      const rid = 'mine:' + taskId;
+      this.noteMine();
+      this.setState(st => {
+        const myTasks = (st.myTasks || []).map(x => x.id === taskId ? { ...x, ...patch } : x);
+        const pins = { ...(st.settings.remindPins || {}) };
+        delete pins[rid];
+        return { myTasks, settings: { ...st.settings, remindPins: pins }, remindOpen: keepOpen({ ...st, myTasks }) && st.remindOpen };
+      });
+    };
+    const finishProjRemind = (projectId, taskId, patch) => {
+      const rid = 'proj:' + projectId + ':' + taskId;
+      this._histKey = '';
+      this.noteHist(projectId, '');
+      const at = this.now();
+      this.setState(st => {
+        const projects = st.projects.map(q => q.id !== projectId ? q : { ...q, updatedAt: at, tasks: (q.tasks || []).map(x => x.id === taskId ? { ...x, ...patch } : x) });
+        const pins = { ...(st.settings.remindPins || {}) };
+        delete pins[rid];
+        return { projects, settings: { ...st.settings, remindPins: pins }, remindOpen: keepOpen({ ...st, projects }) && st.remindOpen };
+      });
+    };
     (s.myTasks || []).filter(t => t.remind && !t.done).forEach(t => {
       const proj = t.projectId ? s.projects.find(p => p.id === t.projectId) : null;
+      const id = 'mine:' + t.id;
       reminders.push({
-        title: (t.text || '').trim() || 'Sem título', hasProject: !!proj, project: proj ? proj.name : '',
+        id, title: (t.text || '').trim() || 'Sem título', hasProject: !!proj, project: proj ? proj.name : '',
         dot: { width: 7, height: 7, borderRadius: '50%', background: proj ? chipOf(proj.id) : 'transparent', flex: 'none' },
         boxStyle: remindBox, checkIcon: null,
-        onDone: () => { this.noteMine(); this.setState(st => { const myTasks = (st.myTasks || []).map(x => x.id === t.id ? { ...x, done: true } : x); return { myTasks, remindOpen: keepOpen({ ...st, myTasks }) && st.remindOpen }; }); },
-        onStop: () => { this.noteMine(); this.setState(st => { const myTasks = (st.myTasks || []).map(x => x.id === t.id ? { ...x, remind: false } : x); return { myTasks, remindOpen: keepOpen({ ...st, myTasks }) && st.remindOpen }; }); },
+        onDone: () => finishMineRemind(t.id, { done: true, marked: false }),
+        onStop: () => finishMineRemind(t.id, { remind: false }),
       });
     });
     s.projects.forEach(p => (p.tasks || []).forEach(t => {
       if (!t.remind || t.done) return;
+      const id = 'proj:' + p.id + ':' + t.id;
       reminders.push({
-        title: (t.text || '').trim() || 'Sem título', hasProject: true, project: p.name || 'Sem título',
+        id, title: (t.text || '').trim() || 'Sem título', hasProject: true, project: p.name || 'Sem título',
         dot: { width: 7, height: 7, borderRadius: '50%', background: chipOf(p.id), flex: 'none' },
         boxStyle: remindBox, checkIcon: null,
-        onDone: () => { this._histKey = ''; this.noteHist(p.id, ''); const at = this.now(); this.setState(st => { const projects = st.projects.map(q => q.id !== p.id ? q : { ...q, updatedAt: at, tasks: (q.tasks || []).map(x => x.id === t.id ? { ...x, done: true } : x) }); return { projects, remindOpen: keepOpen({ ...st, projects }) && st.remindOpen }; }); },
-        onStop: () => { this._histKey = ''; this.noteHist(p.id, ''); const at = this.now(); this.setState(st => { const projects = st.projects.map(q => q.id !== p.id ? q : { ...q, updatedAt: at, tasks: (q.tasks || []).map(x => x.id === t.id ? { ...x, remind: false } : x) }); return { projects, remindOpen: keepOpen({ ...st, projects }) && st.remindOpen }; }); },
+        onDone: () => finishProjRemind(p.id, t.id, { done: true }),
+        onStop: () => finishProjRemind(p.id, t.id, { remind: false }),
       });
     }));
     const remindN = reminders.length;
+    const remindIsPostit = st.remindLayout === 'postit';
+    const pins = readRemindPins(st.remindPins);
+    const remindNotes = reminders.map((r, i) => {
+      const pin = pins[r.id] || { x: 40 + (i % 5) * 24, y: 80 + Math.floor(i / 5) * 28 + (i % 5) * 18 };
+      return {
+        ...r,
+        style: { left: pin.x + 'px', top: pin.y + 'px', zIndex: 80 + i },
+        onDown: e => this.startRemindDrag(r.id, e),
+        onActDown: e => { if (e && e.stopPropagation) e.stopPropagation(); },
+      };
+    });
     vals.bell14 = bell14();
     vals.remindOn = remindN > 0;
-    vals.remindOpen = !!s.remindOpen && remindN > 0;
+    vals.remindIsBar = !remindIsPostit;
+    vals.remindIsPostit = !!remindIsPostit;
+    vals.remindOpen = !!s.remindOpen && remindN > 0 && !remindIsPostit;
+    vals.remindNotes = remindNotes;
     const alertBg = st.alertBg || '#121619';
     const alertInk = st.alertInk || '#FFFFFF';
     const alertMark = st.alertMark || '#F56738';
@@ -3251,8 +3945,8 @@ class Component extends DCLogic {
     vals.remindSub = remindN ? reminders[0].title + (remindN > 1 ? ' +' + (remindN - 1) : '') : '';
     vals.remindBtn = s.remindOpen ? 'Fechar' : 'Ver';
     vals.reminders = reminders;
-    vals.onRemindBar = () => this.setState(st => ({ remindOpen: !st.remindOpen }));
-    vals.onRemindBtn = e => { if (e && e.stopPropagation) e.stopPropagation(); this.setState(st => ({ remindOpen: !st.remindOpen })); };
+    vals.onRemindBar = () => this.setState(stt => ({ remindOpen: !stt.remindOpen }));
+    vals.onRemindBtn = e => { if (e && e.stopPropagation) e.stopPropagation(); this.setState(stt => ({ remindOpen: !stt.remindOpen })); };
     vals.onRemindClose = () => this.setState({ remindOpen: false });
     return vals;
   }
